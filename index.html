@@ -1216,7 +1216,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     } catch (e) { clipDrop(); }
   }
   // 결과 화면의 '영상으로 공유' 자리. 영상이 준비된 뒤에만 버튼이 생긴다
-  function clipSlot() { const el = $('clipSlot'); if (el && clip && clip.blob && !el.firstChild) el.innerHTML = `<button class="link" data-act="shareClip">${tr('clip_share')}</button>`; }
+  function clipSlot() { const el = $('clipSlot'); if (el && clip && clip.blob && !el.firstChild) { el.innerHTML = `<button class="link" data-act="shareClip">${tr('clip_share')}</button>`; try { fitLabel(); } catch (e) {} } } // 버튼이 늦게 생기면 아래 줄이 늘어나므로 자리를 다시 잰다
   async function shareClip() {
     const c = clip; if (!c || !c.blob) return;
     const name = 'breakfree.' + (c.type.indexOf('mp4') >= 0 ? 'mp4' : 'webm'), file = new File([c.blob], name, { type: c.type });
