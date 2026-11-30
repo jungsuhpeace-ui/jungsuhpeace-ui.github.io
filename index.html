@@ -786,12 +786,41 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 맞았을 때 짧게 '윽' (사각파가 뚝 떨어진다)
   function sndHurt() { if (!AC) return; const t = AC.currentTime; noiseHit(t, 'highpass', 2200, 0.7, 0.3, 0.05); tone(t, 'square', 520, 240, 0.13, 0.1); }
   // 8비트 폭발: 잡음이 낮아지며 사라지고, 사각파 음이 계단처럼 내려간다
-  function sndShatter() {
+  // 깨지는 소리: 깨지는 모양마다 다르다 (2026-11-30, 전부 코드로 합성. 0 갈라지기 … 8 대폭발)
+  function sndShatter(mode) {
     if (!AC) return; const t = AC.currentTime;
-    noiseHit(t, 'lowpass', 2600, 0.6, 0.6, 0.5, 300);
-    noiseHit(t, 'bandpass', 5200, 0.8, 0.28, 0.22);
-    tone(t, 'square', 440, 40, 0.16, 0.45);
-    [988, 784, 659, 523, 392, 330].forEach((f, i) => chip(t + 0.03 + i * 0.045, f, 0.045, 0.06));
+    const run = (notes, step, g, t0) => notes.forEach((f, i) => chip(t + (t0 || 0.03) + i * step, f, step, g));
+    switch (mode) {
+      case 1: // 터지기: 짧고 굵은 펑
+        noiseHit(t, 'lowpass', 3400, 0.6, 0.7, 0.32, 200); noiseHit(t, 'bandpass', 6000, 0.8, 0.3, 0.14);
+        tone(t, 'square', 260, 32, 0.2, 0.32); run([1319, 988, 659], 0.04, 0.06); break;
+      case 2: // 무너지기: 낮게, 천천히 내려앉는다
+        noiseHit(t, 'lowpass', 1400, 0.6, 0.55, 0.85, 120); tone(t, 'square', 200, 36, 0.14, 0.8);
+        run([523, 466, 392, 330, 294, 247, 196, 165], 0.075, 0.055); break;
+      case 3: // 솟구치기: 위로 올라가는 음
+        noiseHit(t, 'highpass', 1800, 0.6, 0.4, 0.3); tone(t, 'square', 180, 720, 0.12, 0.3);
+        run([330, 392, 523, 659, 784, 988, 1319], 0.042, 0.06); break;
+      case 4: // 소용돌이: 오르내리며 빨라지는 음
+        noiseHit(t, 'bandpass', 1200, 2.5, 0.45, 0.6, 4200); tone(t, 'square', 330, 60, 0.12, 0.5);
+        run([523, 784, 587, 880, 659, 988, 740, 1175], 0.036, 0.055); break;
+      case 5: // 엇갈리기: 왼쪽·오른쪽을 번갈아
+        noiseHit(t, 'lowpass', 2600, 0.6, 0.5, 0.4, 300);
+        [988, 740, 880, 659, 784, 587, 659, 494].forEach((fq, i) => tone(t + 0.02 + i * 0.05, 'square', fq, 0, 0.07, 0.05, i % 2 ? 0.8 : -0.8)); break;
+      case 6: // 안으로 터지기: 빨려 들었다가 쿵
+        noiseHit(t, 'bandpass', 300, 1.5, 0.35, 0.2, 5200); tone(t, 'square', 90, 620, 0.1, 0.2);
+        noiseHit(t + 0.2, 'lowpass', 3000, 0.6, 0.65, 0.4, 200); tone(t + 0.2, 'square', 380, 36, 0.18, 0.4);
+        run([659, 523, 392], 0.05, 0.06, 0.24); break;
+      case 7: // 네온: 높고 반짝이는 음
+        noiseHit(t, 'highpass', 4200, 0.7, 0.3, 0.3); tone(t, 'triangle', 660, 110, 0.16, 0.35);
+        run([1568, 2093, 1760, 2637, 2093, 3136], 0.045, 0.045); break;
+      case 8: // 대폭발: 길고 크게, 두 번 울린다
+        noiseHit(t, 'lowpass', 3000, 0.6, 0.7, 0.9, 120); noiseHit(t, 'bandpass', 5200, 0.8, 0.3, 0.3);
+        tone(t, 'square', 330, 26, 0.2, 0.85); noiseHit(t + 0.26, 'lowpass', 1800, 0.6, 0.5, 0.7, 100);
+        run([1319, 988, 784, 659, 523, 392, 330, 262, 196], 0.05, 0.06); break;
+      default: // 갈라지기 (처음부터 있던 소리)
+        noiseHit(t, 'lowpass', 2600, 0.6, 0.6, 0.5, 300); noiseHit(t, 'bandpass', 5200, 0.8, 0.28, 0.22);
+        tone(t, 'square', 440, 40, 0.16, 0.45); run([988, 784, 659, 523, 392, 330], 0.045, 0.06);
+    }
   }
   // 칩튠(사각파) 효과음
   function chip(t, f, d, g) {
@@ -1753,7 +1782,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     // 열린 것 중 하나가 무작위로 나오고, 방금 열린 모양은 바로 다음 번에 먼저 보여 준다. 돈으로 사는 것이 아니다
     const open = breaksOpen(); let mode = Math.random() * open | 0;
     if (freshBreak && freshBreak < open) mode = freshBreak; freshBreak = 0;
-    cut.big = mode === 8;
+    cut.big = mode === 8; cut.mode = mode;
     for (const cell of frozen.cells) {
       const parts = mode === 8 || Math.random() < split ? 2 : 1, w = u / parts;
       for (let py = 0; py < parts; py++) for (let px = 0; px < parts; px++) {
@@ -1792,7 +1821,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function release(now) {
     commitBreak();
     go('broken'); shakeT = now; flashT = now;
-    sndShatter();
+    sndShatter(cut ? cut.mode : 0);
     const s = cubeSize() * scaleCur, k = s / 100, n = [-cut.d[1], cut.d[0]];
     for (let i = 0, nSp = FX[fxKey].sparks || 26; i < nSp; i++) {
       const t = Math.random(), sg = Math.random() < 0.5 ? 1 : -1, sp = rand(250, 900) * k;
