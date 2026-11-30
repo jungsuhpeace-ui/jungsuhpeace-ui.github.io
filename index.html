@@ -1560,6 +1560,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const k = s / 100;
     const split = Math.max(0, Math.min(1, (S.shards - 20) / 140)); // 설정 '파편 수': 칸이 4조각으로 더 쪼개질 확률
     shards = [];
+    const mode = Math.random() * 3 | 0; // 깨지는 모양 셋 중 하나: 0 갈라지기(그은 선 양쪽으로) 1 터지기 2 무너지기 (2026-11-30 아이디어)
     for (const cell of frozen.cells) {
       const parts = Math.random() < split ? 2 : 1, w = u / parts;
       for (let py = 0; py < parts; py++) for (let px = 0; px < parts; px++) {
@@ -1567,9 +1568,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         const off = d[0] * (cy - a[1]) - d[1] * (cx - a[0]), sg = off >= 0 ? 1 : -1;
         const nrm = [-d[1] * sg, d[0] * sg], close = 1 - Math.min(1, Math.abs(off) / (s * 1.5));
         const push = (80 + Math.random() * 220 + close * 280) * k, along = rand(40, 260) * k, outw = rand(0.8, 2.6);
-        shards.push({ x: cx, y: cy, w,
-          vx: nrm[0] * push + d[0] * along + (cx - c[0]) * outw,
-          vy: nrm[1] * push + d[1] * along + (cy - c[1]) * outw - rand(60, 240) * k,
+        let vx = nrm[0] * push + d[0] * along + (cx - c[0]) * outw, vy = nrm[1] * push + d[1] * along + (cy - c[1]) * outw - rand(60, 240) * k;
+        if (mode === 1) { // 터지기: 가운데에서 사방으로
+          const dx = cx - c[0], dy = cy - c[1], dl = Math.hypot(dx, dy) || 1, sp = rand(320, 900) * k;
+          vx = dx / dl * sp; vy = dy / dl * sp - rand(80, 260) * k;
+        } else if (mode === 2) { // 무너지기: 아래 칸부터 주저앉고 위 칸이 살짝 떴다 떨어진다
+          vx = rand(-70, 70) * k + (cx - c[0]) * 0.6; vy = -(c[1] + s - cy) * rand(1.6, 3.2) + rand(-40, 60) * k;
+        }
+        shards.push({ x: cx, y: cy, w, vx, vy,
           color: FX[fxKey].color ? FX[fxKey].color() : cell.color, life: rand(1.1, 1.9) * (FX[fxKey].life || 1) });
       }
     }
