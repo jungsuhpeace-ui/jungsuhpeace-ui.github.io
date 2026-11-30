@@ -703,11 +703,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     } catch (e) { AC = null; }
   }
   // ---------- JUKEBOX (2026-11-30): 배경음. 기본은 꺼짐. 고른 곡만 그때 받아서 앱 파일과 따로 캐시한다 ----------
-  // 처음부터 장르가 다른 세 곡( 처음 셋이 비슷하다), 나머지는 부순 개수(at)로 열리는 무료 깜짝 보상. 타이머 동안은 끄고, 부술 때는 줄인다.
+  // 일곱 곡 모두 처음부터 열려 있다( "왜 3개야? 더 많잖아"). at을 0보다 크게 두면 그 개수를 부순 뒤에 열린다. 타이머 동안은 끄고, 부술 때는 줄인다.
   const BGM = [
     { k: 'star-map', n: 'STAR MAP', g: '8BIT', at: 0 }, { k: 'rock-rhyme-beat', n: 'ROCK RHYME BEAT', g: 'HIPHOP', at: 0 }, { k: 'party-metal', n: 'PARTY METAL', g: 'METAL', at: 0 },
-    { k: 'star-map-edm', n: 'STAR MAP EDM', g: 'EDM', at: 10 }, { k: 'synth-star', n: 'SYNTH STAR', g: 'SYNTH', at: 20 },
-    { k: 'bebop-run', n: 'BEBOP RUN', g: 'BEBOP', at: 30 }, { k: 'thrash-star', n: 'THRASH STAR', g: 'THRASH', at: 40 }
+    { k: 'star-map-edm', n: 'STAR MAP EDM', g: 'EDM', at: 0 }, { k: 'synth-star', n: 'SYNTH STAR', g: 'SYNTH', at: 0 },
+    { k: 'bebop-run', n: 'BEBOP RUN', g: 'BEBOP', at: 0 }, { k: 'thrash-star', n: 'THRASH STAR', g: 'THRASH', at: 0 }
   ];
   const BGM_CACHE = 'bf-bgm-v1', BGM_VOL = 0.3;
   const bgmExt = (() => { try { return new Audio().canPlayType('audio/ogg; codecs=opus') ? 'ogg' : 'mp3'; } catch (e) { return 'mp3'; } })();
