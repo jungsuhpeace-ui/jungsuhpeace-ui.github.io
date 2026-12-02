@@ -2041,6 +2041,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         const itA = state !== 'title' && data.items[cur], bf = itA && itA.before || 0;
         const armor = Math.max(0, (bf >= 9 ? 3 : bf >= 6 ? 2 : bf >= 3 ? 1 : 0) - (dmg ? dmg.n : 0));
         drawBlock(cube, !!dmg && state === 'armed' && now - dmg.t < 0.06 && !RM.matches, edge, shine, armor);
+        // 긋는 길 보여 주기: 아직 한 대도 안 쳤을 때만, 큐브 위로 점선이 지나간다. 처음 다섯 번이거나 6초 넘게 가만히 있을 때 (2026-12-02, 테스터 "어디를 눌러야 할지 찾았다")
+        if (state === 'armed' && !dmg && !stroke && now - stateT > (data.broken.length < 5 ? 1 : 6)) {
+          const c = cube.center, sz = cubeSize() * scaleCur * 1.35, ax = c[0] - sz, ay = c[1] - sz * 0.45, bx = c[0] + sz, by = c[1] + sz * 0.45;
+          const ph = ((now - stateT) % 1.9) / 1.1, k = RM.matches ? 1 : Math.min(1, ph);
+          if (RM.matches || ph < 1.35) {
+            const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 12));
+            for (let i = 0; i <= n * k; i++) { const dx = R(ax + (bx - ax) * i / n), dy = R(ay + (by - ay) * i / n); ctx.fillStyle = '#000000'; ctx.fillRect(dx - 4, dy - 4, 8, 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(dx - 2, dy - 2, 4, 4); }
+            const hx = R(ax + (bx - ax) * k), hy = R(ay + (by - ay) * k);
+            ctx.fillStyle = '#000000'; ctx.fillRect(hx - 8, hy - 8, 16, 16);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(hx - 6, hy - 6, 12, 12);
+            ctx.fillStyle = TH.v['--yel']; ctx.fillRect(hx - 3, hy - 3, 6, 6);
+          }
+        }
       }
     }
 
