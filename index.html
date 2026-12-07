@@ -1578,6 +1578,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
 
   // 다음에 생기는 것: 첫 별자리(켜진 별만 이어 보임)와 내 걱정 배율이 몇 칸 찼는지. 별이 첫 별자리 수만큼 모이면 더는 안 보인다(그때부터는 완성 알림과 WORRY 줄이 말한다)
+  // 숫자와 단위가 줄 끝에서 갈라지지 않게 묶는다 (일본어 'あと2個' 등)
+  const nbNum = h => h.replace(/\S{0,2}\d+\S*/, m => `<span style="white-space:nowrap">${m}</span>`);
   function nextHTML() {
     const c = CONS[0], len = c.p.length, lit = data.broken.length;
     if (!lit || lit >= len) return '';
@@ -1588,8 +1590,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const pips = (on, of) => `<span class="pips">${Array.from({ length: of }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</span>`;
     const w = worry(), wn = Math.min(w.n, WORRY_MIN), wl = w.x ? worryCap(w) : tr('worry_more', { n: w.need, s: pl(w.need) });
     return `<div class="nxh" aria-hidden="true">NEXT</div><div class="nx">
-      <div role="button" tabindex="0" data-act="nxTip" data-tip="${esc(tr('cons_next', { n: len - lit, s: pl(len - lit) }))}" aria-label="${esc(tr('cons_next', { n: len - lit, s: pl(len - lit) }))}"><svg viewBox="0 0 28 28" aria-hidden="true">${svg}</svg><span>${esc(tr('next_cons_n', { n: len - lit }))}${pips(lit, len)}</span></div>
-      <div role="button" tabindex="0" data-act="nxTip" data-tip="${esc(wl)}" aria-label="${esc(wl)}"><b class="xq" aria-hidden="true">x?</b><span>${esc(w.x ? tr('next_worry') : tr('next_worry_n', { n: w.need }))}${pips(wn, WORRY_MIN)}</span></div></div>`;
+      <div role="button" tabindex="0" data-act="nxTip" data-tip="${esc(tr('cons_next', { n: len - lit, s: pl(len - lit) }))}" aria-label="${esc(tr('cons_next', { n: len - lit, s: pl(len - lit) }))}"><svg viewBox="0 0 28 28" aria-hidden="true">${svg}</svg><span>${nbNum(esc(tr('next_cons_n', { n: len - lit })))}${pips(lit, len)}</span></div>
+      <div role="button" tabindex="0" data-act="nxTip" data-tip="${esc(wl)}" aria-label="${esc(wl)}"><b class="xq" aria-hidden="true">x?</b><span>${nbNum(esc(w.x ? tr('next_worry') : tr('next_worry_n', { n: w.need })))}${pips(wn, WORRY_MIN)}</span></div></div>`;
   }
 
   // ---------- 내 하늘 크게 보기 (LAB, 2026-12-03) ----------
