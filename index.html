@@ -221,6 +221,13 @@
   #panel .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #panel .themes button { margin-top: 0; display: flex; align-items: center; gap: 6px; padding: 6px; text-align: left; line-height: 1.3; }
   #panel .themes button[aria-pressed="true"] { border-color: var(--yel); color: var(--yel); }
+  /* 섞기(서포터 꾸미기): 색 칸 맨 아래 한 줄을 다 쓰고, 무엇을 하는지 작은 글로 함께 적는다. 켜져 있는 동안에는 작은 글이 지금 색 이름으로 바뀐다 (2026-12-11) */
+  #panel .themes .mix { grid-column: 1 / -1; }
+  #panel .themes .mix .sw { width: 42px; }
+  #panel .themes .mix small { display: block; font-size: 12px; color: color-mix(in srgb, var(--muted) 35%, var(--fg)); }
+  #panel .themes span { word-break: keep-all; overflow-wrap: anywhere; min-width: 0; } /* 한글 색 이름은 띄어쓰기에서만 줄을 바꾼다('그레이프 소/다' 막기). 칸보다 긴 낱말만 가운데서 끊는다 */
+  .suplist .wide { grid-column: 1 / -1; }
+  .suplist .wide i { width: 42px; }
   /* 서포터 창: 들어 있는 꾸미기 목록 */
   .suplist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0; }
   .suplist div { border: 1px dashed var(--line); padding: 8px 6px; font-size: 13px; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; text-align: left; }
@@ -228,6 +235,16 @@
   .suplist span { line-break: strict; word-break: auto-phrase; min-width: 0; } /* 일본어 장음 'ー'만 다음 줄로 떨어지지 않게 (2026-12-09) */
   .suplist small { flex-basis: 100%; color: var(--grn); font-size: 12px; }
   .supown { color: var(--yel); margin: 12px 0 4px; }
+  /* 서포터 창: 낮은 화면에서 값 버튼과 닫기가 스크롤 없이 보이게 창을 더 높이 쓰고 사이를 좁힌다 (2026-12-11) */
+  .card:has(#supMark) { max-height: 94vh; max-height: 94dvh; }
+  @media (max-height: 700px) {
+    .card:has(#supMark) { padding: 14px 16px; }
+    .card:has(#supMark) h2 { margin-bottom: 4px; }
+    .card:has(#supMark) p { margin-bottom: 8px; line-height: 1.45; }
+    .card:has(#supMark) .suplist { margin: 8px 0; gap: 4px; }
+    .card:has(#supMark) .suplist div { padding: 5px 6px; line-height: 1.3; }
+    .card:has(#supMark) .supown { margin: 8px 0 4px; }
+  }
   #panel .adv { display: none; } /* 히트 스톱·흔들림·파편 수는 숨긴다(2026-11-30 평가). 값과 코드는 그대로 */
   #juke button { font-family: var(--pixel); font-size: 9px; min-height: 40px; }
   #juke small { display: block; margin-top: 4px; font-size: 8px; color: var(--muted); }
@@ -375,7 +392,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const LANG_ON = ['ko', 'en', 'ja'];
   // 출시 전 세 가지(내 하늘 크게 보기, 부담 없는 재방문 이유, 점수 묻기 덜 귀찮게)는 14일 테스트가 끝날 때까지 꺼 둔다 (2026-12-03 결정).
   // 켜는 법: 주소 끝에 ?lab=1 (미리 보기), 또는 LAB=1 bash tools/build-web.sh (배포용). 테스트가 끝나면 true로 바꾼다.
-  const LAB = false || /[?&]lab=1(&|$)/.test(location.search);
+  const LAB = true || /[?&]lab=1(&|$)/.test(location.search);
   const LOCALE = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW' };
   function pickLang() {
     try { const s = localStorage.getItem('bf-lang'); if (s && STR[s] && LANG_ON.includes(s)) return s; } catch (e) {}
@@ -478,15 +495,38 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   };
   // 메뉴 글자는 STR(긴 한 줄)에 넣지 않고 따로 둔다: 다른 작업과 같은 줄을 고쳐 충돌하지 않게
   const THEME_STR = {
-    ko: { label: '색', sunrise: '선라이즈', neon: '네온', candy: '팝 캔디', coral: '코랄 민트', phosphor: '그린 모니터', amber: '앰버 모니터', grape: '그레이프 소다' },
-    en: { label: 'Color', sunrise: 'Sunrise', neon: 'Neon', candy: 'Pop Candy', coral: 'Coral Mint', phosphor: 'Green screen', amber: 'Amber screen', grape: 'Grape Soda' },
-    ja: { label: 'カラー', sunrise: 'サンライズ', neon: 'ネオン', candy: 'ポップキャンディ', coral: 'コーラルミント', phosphor: 'グリーンモニター', amber: 'アンバーモニター', grape: 'グレープソーダ' },
-    'zh-Hans': { label: '颜色', sunrise: '日出', neon: '霓虹', candy: '糖果', coral: '珊瑚薄荷', phosphor: '绿色屏幕', amber: '琥珀屏幕', grape: '葡萄汽水' },
-    'zh-Hant': { label: '顏色', sunrise: '日出', neon: '霓虹', candy: '糖果', coral: '珊瑚薄荷', phosphor: '綠色螢幕', amber: '琥珀螢幕', grape: '葡萄汽水' }
+    ko: { label: '색', sunrise: '선라이즈', neon: '네온', candy: '팝 캔디', coral: '코랄 민트', phosphor: '그린 모니터', amber: '앰버 모니터', grape: '그레이프 소다', mix: '섞기', mixSub: '판마다 색이 바뀌어', mixNow: '지금: {c}' },
+    en: { label: 'Color', sunrise: 'Sunrise', neon: 'Neon', candy: 'Pop Candy', coral: 'Coral Mint', phosphor: 'Green screen', amber: 'Amber screen', grape: 'Grape Soda', mix: 'Shuffle', mixSub: 'New color after each smash', mixNow: 'Now: {c}' },
+    ja: { label: 'カラー', sunrise: 'サンライズ', neon: 'ネオン', candy: 'ポップ\u200bキャンディ', coral: 'コーラル\u200bミント', phosphor: 'グリーン\u200bモニター', amber: 'アンバー\u200bモニター', grape: 'グレープ\u200bソーダ', // \u200b = 보이지 않는 줄바꿈 자리. 좁은 칸에서 낱말 사이에서만 줄이 바뀐다('ポップキャ/ンディ' 막기, 2026-12-11)
+          mix: 'シャッフル', mixSub: '壊すたびに色が変わる', mixNow: 'いま: {c}' },
+    'zh-Hans': { label: '颜色', sunrise: '日出', neon: '霓虹', candy: '糖果', coral: '珊瑚薄荷', phosphor: '绿色屏幕', amber: '琥珀屏幕', grape: '葡萄汽水', mix: '随机', mixSub: '每局换一种颜色', mixNow: '现在：{c}' },
+    'zh-Hant': { label: '顏色', sunrise: '日出', neon: '霓虹', candy: '糖果', coral: '珊瑚薄荷', phosphor: '綠色螢幕', amber: '琥珀螢幕', grape: '葡萄汽水', mix: '隨機', mixSub: '每局換一種顏色', mixNow: '現在：{c}' }
   };
   const trTheme = k => (THEME_STR[LANG] || THEME_STR.en)[k];
-  let themeKey = 'sunrise';
-  try { const s = localStorage.getItem('bf-theme'); if (s && canUse('theme', s, THEMES[s])) themeKey = s; } catch (e) {}
+  // ---------- 섞기 (2026-12-11 정우형: 서포터 꾸미기. 판마다 가진 색 중 방금과 다른 하나가 무작위로. 기본값은 선라이즈 그대로) ----------
+  // 다른 유료 꾸미기와 같은 규칙: 가진 사람(canMix)에게만 MENU에 보이고, 서포터 창 목록에 적는다. 결제가 없는 곳(웹 등)에서는 보이지 않는다.
+  // bf-theme 값이 'mix'면 켜진 것. 지금 색은 bf-mixcur에 둔다(판 도중에 앱을 닫았다 열어도 같은 색).
+  // 한 판이 끝나면 bf-mixcur 앞에 '!'를 붙여 두고, 처음 화면·큐브 화면으로 갈 때(그 전에 앱을 닫았으면 다음에 열 때) 색을 바꾼다.
+  const MIX = 'mix', defaultTheme = 'sunrise';
+  const MIX_DEF = { paid: true, since: '2026-12-11' };
+  const canMix = () => canUse('theme', MIX, MIX_DEF);
+  const mixPool = () => Object.keys(THEMES).filter(k => canUse('theme', k, THEMES[k]));
+  const mixRand = not => { const p = mixPool().filter(k => k !== not); return p.length ? p[Math.random() * p.length | 0] : defaultTheme; };
+  let themeKey = defaultTheme, mixOn = false, mixDue = false;
+  try {
+    const s = localStorage.getItem('bf-theme');
+    if (s === MIX) {
+      const c = localStorage.getItem('bf-mixcur') || '', due = c[0] === '!', k = due ? c.slice(1) : c;
+      if (canMix()) {
+        mixOn = true;
+        themeKey = !due && canUse('theme', k, THEMES[k]) ? k : mixRand(k);
+        localStorage.setItem('bf-mixcur', themeKey);
+      } else { // 가진 것이 아닌데 값만 남아 있으면 끈다. 쓰던 색이 쓸 수 있는 색이면 그 색으로
+        if (canUse('theme', k, THEMES[k])) themeKey = k;
+        localStorage.setItem('bf-theme', themeKey); localStorage.removeItem('bf-mixcur');
+      }
+    } else if (s && canUse('theme', s, THEMES[s])) themeKey = s;
+  } catch (e) {}
   let TH = THEMES[themeKey];
   const hexA = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
   function setThemeCss() {
@@ -497,24 +537,48 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function renderThemes() {
     $('themeLbl').textContent = trTheme('label');
     $('themes').setAttribute('aria-labelledby', 'themeLbl');
-    $('themes').innerHTML = Object.keys(THEMES).filter(k => canUse('theme', k, THEMES[k])).map(k => {
+    const pool = mixPool();
+    $('themes').innerHTML = pool.map(k => {
       const v = THEMES[k].v;
-      return `<button type="button" data-theme-key="${k}" aria-pressed="${k === themeKey}">` +
+      return `<button type="button" data-theme-key="${k}" aria-pressed="${!mixOn && k === themeKey}">` +
         `<span class="sw" style="background:linear-gradient(90deg,${v['--yel']} 0 33%,${v['--mag']} 33% 66%,${v['--cyan']} 66%)"></span>` +
         `<span>${esc(trTheme(k))}</span></button>`;
-    }).join('');
+    }).join('') + (canMix() ?
+      `<button type="button" class="mix" data-theme-key="${MIX}" aria-pressed="${mixOn}">` +
+      `<span class="sw" style="background:${mixBand(pool)}"></span>` +
+      // 켜져 있으면 작은 글이 지금 색 이름으로 바뀐다(체험단 12-11: 지금 무슨 색인지 모름 5/5, 점선 테두리는 뜻 모름 4/4). 마음에 들면 그 색 칸을 눌러 고정한다
+      `<span>${esc(trTheme('mix'))}<small>${esc(mixOn ? trTheme('mixNow').replace('{c}', trTheme(themeKey)) : trTheme('mixSub'))}</small></span></button>` : '');
   }
+  // 섞기 칸의 띠: 섞이는 색들의 큐브 색을 나란히 놓은 것
+  const mixBand = keys => 'linear-gradient(90deg,' + keys.map((k, i) => `${THEMES[k].block.body} ${(i * 100 / keys.length).toFixed(1)}% ${((i + 1) * 100 / keys.length).toFixed(1)}%`).join(',') + ')';
   $('themes').addEventListener('click', e => {
-    const b = e.target.closest('button[data-theme-key]'); if (!b || !canUse('theme', b.dataset.themeKey, THEMES[b.dataset.themeKey])) return;
-    pickTheme(b.dataset.themeKey);
+    const b = e.target.closest('button[data-theme-key]'); if (!b) return;
+    const k = b.dataset.themeKey;
+    if (k === MIX) { if (canMix()) mixRoll(); } // 켜면 바로 한 번 바뀐다(눌렀는데 아무 일도 없어 보이지 않게). 켜진 채 다시 누르면 또 바뀐다
+    else if (canUse('theme', k, THEMES[k])) pickTheme(k);
+    const f = $('themes').querySelector(`[data-theme-key="${k}"]`); if (f) f.focus({ preventScroll: true }); // 칸을 다시 그려도 누른 자리에 초점이 남게
   });
-  const defaultTheme = 'sunrise';
-  function pickTheme(k) {
+  function applyTheme(k) {
     themeKey = k; TH = THEMES[themeKey];
-    try { localStorage.setItem('bf-theme', themeKey); } catch (err) {}
     setThemeCss();
     Object.assign(COL, TH.block); NEON.splice(0, NEON.length, ...themeNeon()); FIELD_COL.splice(0, FIELD_COL.length, ...TH.field);
     renderThemes();
+  }
+  function pickTheme(k) { // 색 하나를 고름 (섞기는 꺼진다)
+    mixOn = false; mixDue = false;
+    try { localStorage.setItem('bf-theme', k); localStorage.removeItem('bf-mixcur'); } catch (err) {}
+    applyTheme(k);
+  }
+  function mixRoll() { // 섞기: 쓸 수 있는 색 중 방금과 다른 하나로
+    mixOn = true; mixDue = false;
+    const k = mixRand(themeKey);
+    try { localStorage.setItem('bf-theme', MIX); localStorage.setItem('bf-mixcur', k); } catch (err) {}
+    applyTheme(k);
+  }
+  function mixEnd() { // 한 판이 끝남: 결과 화면까지는 그 판의 색 그대로 두고, 다음에 처음 화면·큐브 화면으로 갈 때 바꾼다
+    if (!mixOn) return;
+    mixDue = true;
+    try { localStorage.setItem('bf-mixcur', '!' + themeKey); } catch (err) {}
   }
   const themeNeon = () => [TH.v['--yel'], TH.v['--cyan'], '#ffffff', TH.v['--mag']];
   renderThemes();
@@ -552,7 +616,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 구매 토큰을 확인 서버(server/play-verify, Cloudflare)로 보내 확인·acknowledge한다(3일 안에 안 하면 Google이 자동 환불).
   // 서버로 가는 것은 상품 ID와 구매 토큰뿐. 기록은 보내지 않는다. BILL_URL은 Worker를 만든 뒤 채운다(비어 있으면 결제 줄이 안 보인다).
   const BILL_URL = 'https://breakfree-play-verify.breakfree-verify.workers.dev';
-  if (LAB && BILL_URL && !window.BFPay && 'getDigitalGoodsService' in window) {
+  // PLAY_PAY: 안드로이드 결제 줄만 따로 켜고 끈다(2026-12-10). 구글 첫 출시는 서포터 없이 나가서 꺼 둔다. 켜는 법: PLAY_PAY=1 bash tools/build-web.sh
+  const PLAY_PAY = false;
+  if (LAB && PLAY_PAY && BILL_URL && !window.BFPay && 'getDigitalGoodsService' in window) {
     const SKU = 'supporter_pack', METHOD = 'https://play.google.com/billing';
     let svcP = null;
     const svc = () => svcP || (svcP = window.getDigitalGoodsService(METHOD).then(x => { if (!x) throw new Error('no service'); return x; }).catch(e => { svcP = null; throw e; }));
@@ -603,11 +669,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   //   BFPay.onChange(cb)  (있으면) 앱 밖에서 끝난 거래를 cb({ owned, since })로 알림
   // 가진 것은 폰 저장값만 믿지 않는다: 앱을 열 때 owned()로 스토어에 다시 묻고 그 답대로 맞춘다.
   const SUP_STR = {
-    ko: { menu: '서포터', body: '꾸미기를 전부 열어. 한 번만 내면 돼. 자동 결제 없어.', inside: '지금 들어 있는 것', year: '산 날부터 1년 안에 나오는 새 꾸미기도 들어와. 그 뒤에 나오는 건 들어 있지 않아. 받은 건 계속 네 거야.', free: '안 사도 전부 할 수 있어. 달라지는 건 꾸미기뿐이야.', buy: '{p}에 열기', restore: '구매 복원', owned: '서포터야. 고마워.', where: 'MENU에서 골라 쓰면 돼.', open: '열림', none: '복원할 구매가 없어.', fail: '결제가 끝나지 않았어.', pending: '승인을 기다리는 중이야. 승인되면 열려.', wait: '스토어에 묻는 중', noprod: '지금은 스토어에 연결이 안 돼.' },
-    en: { menu: 'Supporter', body: 'Unlocks every cosmetic. Pay once, no auto-renewal.', inside: "What's inside now", year: 'New cosmetics released within a year of purchase are included. Ones released after that are not. What you get is yours to keep.', free: 'The game plays the same without it.', buy: 'Unlock for {p}', restore: 'Restore purchase', owned: "You're a supporter. Thanks.", where: 'Choose your color and effect in MENU.', open: 'Unlocked', none: 'No purchase to restore.', fail: "The purchase didn't go through.", pending: 'Waiting for approval. It unlocks once approved.', wait: 'Asking the store', noprod: "Can't reach the store right now." },
-    ja: { menu: 'サポーター', body: 'デコを全部ひらく。支払いは一度だけ。自動更新なし。', inside: 'いま入っているもの', year: '買った日から1年以内に出る新しいデコも入るよ。そのあとに出るものは入らない。もらったものはずっと君のもの。', free: '買わなくても、遊びはそのまま。', buy: '{p}でひらく', restore: '購入を復元', owned: 'サポーターだよ。ありがとう。', where: 'MENUで選べるよ。', open: '開放ずみ', none: '復元できる購入がないよ。', fail: '購入が完了しなかったよ。', pending: '承認待ちだよ。承認されたらひらく。', wait: 'ストアに確認中', noprod: 'いまはストアにつながらないよ。' },
-    'zh-Hans': { menu: '支持者', body: '解锁全部装饰。只付一次，不会自动续费。', inside: '现在里面有什么', year: '购买后一年内出的新装饰也包含在内。之后出的不包含。拿到的一直是你的。', free: '不买也能照常玩。', buy: '{p} 解锁', restore: '恢复购买', owned: '你是支持者了。谢谢。', where: '在MENU里选用。', open: '已解锁', none: '没有可恢复的购买。', fail: '购买没有完成。', pending: '正在等待批准。批准后就会解锁。', wait: '正在询问商店', noprod: '现在连不上商店。' },
-    'zh-Hant': { menu: '支持者', body: '解鎖全部裝飾。只付一次，不會自動續費。', inside: '現在裡面有什麼', year: '購買後一年內出的新裝飾也包含在內。之後出的不包含。拿到的一直是你的。', free: '不買也能照常玩。', buy: '{p} 解鎖', restore: '恢復購買', owned: '你是支持者了。謝謝。', where: '在MENU裡選用。', open: '已解鎖', none: '沒有可恢復的購買。', fail: '購買沒有完成。', pending: '正在等待批准。批准後就會解鎖。', wait: '正在詢問商店', noprod: '現在連不上商店。' }
+    ko: { menu: '서포터', body: '꾸미기를 전부 열어. 한 번만 내면 돼. 자동 결제 없어.', inside: '지금 들어 있는 것', year: '산 날부터 1년 안에 나오는 새 꾸미기도 들어와. 그 뒤에 나오는 건 들어 있지 않아. 받은 건 계속 네 거야.', free: '안 사도 하는 건 똑같아. 달라지는 건 색과 효과뿐이야.', buy: '{p}에 열기', restore: '구매 복원', owned: '서포터야. 고마워.', where: 'MENU에서 골라 쓰면 돼.', open: '열림', none: '복원할 구매가 없어.', fail: '결제가 끝나지 않았어.', pending: '승인을 기다리는 중이야. 승인되면 열려.', wait: '스토어에 묻는 중', noprod: '지금은 스토어에 연결이 안 돼.' },
+    en: { menu: 'Supporter', body: 'Unlocks every cosmetic. Pay once, no auto-renewal.', inside: "What's inside now", year: 'New cosmetics released within a year of purchase are included. Ones released after that are not. What you get is yours to keep.', free: 'The app works the same without it. Only colors and effects change.', buy: 'Unlock for {p}', restore: 'Restore purchase', owned: "You're a supporter. Thanks.", where: 'Choose your color and effect in MENU.', open: 'Unlocked', none: 'No purchase to restore.', fail: "The purchase didn't go through.", pending: 'Waiting for approval. It unlocks once approved.', wait: 'Asking the store', noprod: "Can't reach the store right now." },
+    ja: { menu: 'サポーター', body: 'デコを全部アンロック。支払いは一度だけ。自動更新なし。', inside: 'いま入っているデコ', year: '買った日から1年以内に出る新しいデコも入るよ。そのあとに出るものは入らない。もらったものはずっと君のもの。', free: '買わなくても、遊べる内容は同じ。変わるのは色とエフェクトだけ。', buy: '{p}でアンロック', restore: '購入を復元', owned: 'サポーターになったよ。ありがとう。', where: 'MENUで選べるよ。', open: 'アンロック済み', none: '復元できる購入がないよ。', fail: '購入が完了しなかったよ。', pending: '承認待ちだよ。承認されたら使えるよ。', wait: 'ストアに確認中', noprod: 'いまはストアにつながらないよ。' },
+    'zh-Hans': { menu: '支持者', body: '解锁全部装饰。只付一次，不会自动续费。', inside: '现在里面有什么', year: '购买后一年内出的新装饰也包含在内。之后出的不包含。拿到的一直是你的。', free: '不买也能照常玩。变的只有颜色和效果。', buy: '{p} 解锁', restore: '恢复购买', owned: '你是支持者了。谢谢。', where: '在MENU里选用。', open: '已解锁', none: '没有可恢复的购买。', fail: '购买没有完成。', pending: '正在等待批准。批准后就会解锁。', wait: '正在询问商店', noprod: '现在连不上商店。' },
+    'zh-Hant': { menu: '支持者', body: '解鎖全部裝飾。只付一次，不會自動續費。', inside: '現在裡面有什麼', year: '購買後一年內出的新裝飾也包含在內。之後出的不包含。拿到的一直是你的。', free: '不買也能照常玩。變的只有顏色和效果。', buy: '{p} 解鎖', restore: '恢復購買', owned: '你是支持者了。謝謝。', where: '在MENU裡選用。', open: '已解鎖', none: '沒有可恢復的購買。', fail: '購買沒有完成。', pending: '正在等待批准。批准後就會解鎖。', wait: '正在詢問商店', noprod: '現在連不上商店。' }
   };
   const supT = () => SUP_STR[LANG] || SUP_STR.en;
   const PAY = () => { const b = window.BFPay; return b && ['product', 'buy', 'restore', 'owned'].every(k => typeof b[k] === 'function') ? b : null; };
@@ -620,7 +686,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     try { localStorage.setItem('bf-owned', JSON.stringify(OWNED)); if (SUP_AT) localStorage.setItem('bf-supat', SUP_AT); else localStorage.removeItem('bf-supat'); } catch (e) {}
     if (had && !owned) { // 스토어가 '없다'고 하면(환불 등) 쓰던 유료 꾸미기를 기본으로 돌린다
       if (!canUse('fx', fxKey, FX[fxKey])) { fxKey = 'classic'; try { localStorage.setItem('bf-fx', fxKey); } catch (e) {} }
-      if (!canUse('theme', themeKey, THEMES[themeKey])) pickTheme(defaultTheme);
+      if ((mixOn && !canMix()) || !canUse('theme', themeKey, THEMES[themeKey])) pickTheme(canUse('theme', themeKey, THEMES[themeKey]) ? themeKey : defaultTheme); // 섞기도 꺼진다. 쓰던 색이 무료 색이면 그 색 그대로
     }
     renderThemes(); renderFx(); renderSup();
   }
@@ -628,7 +694,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const tf = FX_STR[LANG] || FX_STR.en, own = OWNED.includes('supporter'), tag = own ? `<small>${supT().open}</small>` : '';
     return Object.keys(THEMES).filter(k => THEMES[k].paid).map(k => { const v = THEMES[k].v;
       return `<div><i style="background:linear-gradient(90deg,${v['--yel']} 0 33%,${v['--mag']} 33% 66%,${v['--cyan']} 66%)"></i><span>${esc(trTheme('label'))}: ${esc(trTheme(k))}</span>${tag}</div>`; })
-      .concat(Object.keys(FX).filter(k => FX[k].paid).map(k => `<div><span>${esc(tf.label)}: ${esc(tf[k])}</span>${tag}</div>`)).join('');
+      .concat(Object.keys(FX).filter(k => FX[k].paid).map(k => `<div><span>${esc(tf.label)}: ${esc(tf[k])}</span>${tag}</div>`))
+      .concat(`<div class="wide"><i style="background:${mixBand(Object.keys(THEMES))}"></i><span>${esc(trTheme('label'))}: ${esc(trTheme('mix'))} · ${esc(trTheme('mixSub'))}</span>${tag}</div>`).join('');
   }
   function openSup() {
     const t = supT(), own = OWNED.includes('supporter');
@@ -1218,7 +1285,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   });
 
   function go(s) {
+    if (state === 'result' && s !== 'result') maybeReview(afterResult ? 350 + afterResult.ms + 700 : 900);
     if (state === 'result' && s !== 'result' && afterResult) { const a = afterResult; afterResult = null; setTimeout(() => { toast(a.msg, a.ms); sndCombo(); }, 350); }
+    if (mixDue && BASE[s]) mixRoll(); // 섞기: 판이 끝난 뒤 처음 화면·큐브 화면으로 나올 때 다음 색으로
     if (s === 'home' && state !== 'home') sayHome = sayOnce || tr(Math.random() < 0.5 ? 'say_home1' : 'say_home2'); sayOnce = '';
     state = s; stateT = nowS(); if (s !== 'home') confirmDel = false; if (!BASE[s]) ensureHist(); render(); }
 
@@ -1784,6 +1853,24 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
 
   $('toast').addEventListener('click', () => { clearTimeout(toast.h); $('toast').classList.remove('on'); });
   let afterResult = null; // 결과 화면을 떠날 때 보여 줄 알림(별자리 완성). 결과 화면에서는 판정 문장을 가려서 미룬다
+  // ---------- 평가 요청 (2026-12-11 결정, 아이폰 1.0.3부터) ----------
+  // 스토어 기본 창만 쓴다. 우리 문구·버튼은 없다. 앱 껍데기가 window.BFReview.request()를 꽂고, 없으면 아무 일도 없다(웹, 안드로이드).
+  // 세 판 이상 부순 뒤 결과 화면을 떠날 때, 평생 한 번만 부른다(저장 키 bf-review). 창을 실제로 띄울지는 스토어가 정한다.
+  // 건너뛰는 판: 실제가 예상보다 무거웠던 판, 무거운 말 안내가 뜬 판. 그때는 다음 판에 다시 본다.
+  // 별자리 완성 알림이 있으면 그 알림이 사라진 뒤에 부른다. 그때 쉬는 화면(처음 화면·큐브 화면, 창·알림 없음)이 아니면 다음 판으로 넘긴다.
+  let reviewAsked = true; try { reviewAsked = !!localStorage.getItem('bf-review'); } catch (e) {}
+  let roundHeavy = false; // 이번 판에 무거운 말·막는 말 안내가 떴는지
+  function maybeReview(wait) {
+    const heavy = roundHeavy, r = lastResult; roundHeavy = false;
+    const rv = window.BFReview;
+    if (reviewAsked || heavy || !rv || typeof rv.request !== 'function') return;
+    if (data.broken.length < 3 || !r || (r.before && r.after && r.after > r.before)) return;
+    setTimeout(() => {
+      if (reviewAsked || (state !== 'title' && state !== 'home') || !$('modal').hidden || $('toast').classList.contains('on') || document.visibilityState !== 'visible') return;
+      reviewAsked = true; try { localStorage.setItem('bf-review', '1'); } catch (e) {}
+      try { rv.request(); } catch (e) {}
+    }, wait);
+  }
   function toast(msg, ms) {
     const t = $('toast'); t.textContent = msg; t.classList.toggle('box', msg.includes('\n')); t.classList.add('on');
     clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 2200);
@@ -1872,6 +1959,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   const howSeen = () => { try { return !!localStorage.getItem('bf-howto'); } catch (e) { return true; } };
   function openCrisis() {
+    roundHeavy = true;
     openModal(`<h2 id="mTitle">${tr('c_title')}</h2>
       <p>${tr('c_body')}</p>
       <p class="sub">${tr('c_sub')}</p>
@@ -1880,6 +1968,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   // 남을 해치는 말: 짧게 알리고 막는다 (훈계하지 않는다)
   function openHarm(bodyKey) {
+    roundHeavy = true;
     openModal(`<h2 id="mTitle">${tr('h_title')}</h2>
       <p>${tr(bodyKey || 'h_body')}</p>
       <p class="sub">${tr('c_reword')}</p>
@@ -1998,6 +2087,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (it.done) rec.done = true;
     data.broken.push(rec); data.items.splice(cur, 1); cur = 0;
     data.run = rec.done || (LAB && !rec.before) ? null : { phase: 'after', recId: rec.id }; persist();
+    if (!data.run) mixEnd(); // 점수를 묻지 않는 판은 여기서 끝난 것으로 본다(결과 화면 전에 앱을 닫아도 다음에 색이 바뀌게)
     pendingRec = rec;
     // 별은 결과 화면에서 날아간다 (그 전까지는 숨김)
     skyPick = -1;
@@ -2007,7 +2097,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function finishAfter(after) {
     const rec = pendingRec; pendingRec = null; data.run = null;
     if (!rec) { persist(); cur = 0; go(data.items.length ? 'home' : 'input'); return; }
-    rec.after = after; persist();
+    rec.after = after; persist(); mixEnd();
     // 콤보 = 오늘 부순 개수 (한 번 부수는 데 몇 분 걸리므로 "하루 안에 연달아"로 센다)
     const today = new Date().toDateString();
     const combo = data.broken.filter(x => new Date(x.at).toDateString() === today).length;
