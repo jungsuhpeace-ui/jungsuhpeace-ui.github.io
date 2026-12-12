@@ -630,7 +630,23 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const BILL_URL = 'https://breakfree-play-verify.breakfree-verify.workers.dev';
   // PLAY_PAY: 안드로이드 결제 줄만 따로 켜고 끈다(2026-12-10). 구글 첫 출시는 서포터 없이 나가서 꺼 둔다. 켜는 법: PLAY_PAY=1 bash tools/build-web.sh
   const PLAY_PAY = false;
-  if (LAB && PLAY_PAY && BILL_URL && !window.BFPay && 'getDigitalGoodsService' in window) {
+  // PAY_TEST: 출시 전 테스트 구매용(2026-12-13). 그 폰에서만 결제 줄을 켠다. 모두에게 켜는 것은 위 PLAY_PAY.
+  // 켜는 법 둘: ① 주소 끝에 ?pay=1 (끄기 ?pay=0) ② MENU에서 JUKEBOX 글자를 3초 안에 일곱 번 누르기(누를 때마다 켜짐·꺼짐). 값은 폰 저장값 bf-pay.
+  const PAY_TEST = (() => { try {
+    const m = /[?&]pay=([01])(&|$)/.exec(location.search);
+    if (m) { if (m[1] === '1') localStorage.setItem('bf-pay', '1'); else localStorage.removeItem('bf-pay'); }
+    const on = localStorage.getItem('bf-pay') === '1';
+    if (m) setTimeout(() => toast(on ? 'PAY TEST ON' : 'PAY TEST OFF'), 700); // 주소로 켜고 끈 사람에게만 지금 상태를 알린다
+    return on;
+  } catch (e) { return false; } })();
+  { let n = 0, t0 = 0;
+    $('jukeLbl').addEventListener('click', () => {
+      const now = Date.now(); if (now - t0 > 3000) { n = 0; t0 = now; }
+      if (++n < 7) return; n = 0;
+      setTimeout(() => location.replace(location.pathname + (/[?&]lab=1(&|$)/.test(location.search) ? '?lab=1&pay=' : '?pay=') + (PAY_TEST ? 0 : 1)), 200); // 다시 열어야 결제 줄이 생기거나 사라진다. 상태는 다시 열린 뒤 알린다
+    });
+  }
+  if (LAB && (PLAY_PAY || PAY_TEST) && BILL_URL && !window.BFPay && 'getDigitalGoodsService' in window) {
     const SKU = 'supporter_pack', METHOD = 'https://play.google.com/billing';
     let svcP = null;
     const svc = () => svcP || (svcP = window.getDigitalGoodsService(METHOD).then(x => { if (!x) throw new Error('no service'); return x; }).catch(e => { svcP = null; throw e; }));
