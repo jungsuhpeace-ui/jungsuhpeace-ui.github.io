@@ -14,4 +14,4 @@ fusion-pixel-12px-proportional-zh_hans.woff2 / fusion-pixel-12px-proportional-zh
 
 PressStart2P-latin.woff2
 - 글꼴: Press Start 2P (영어·숫자), 제작 CodeMan38. 라이선스: SIL Open Font License 1.1, Reserved Font Name "Press Start 2P". 원본 그대로(파일 이름만 바꿈). 전문은 press-start-2p-license/OFL.txt
-- 받은 곳: npm @fontsource/press-start-2p 5.3.0 의 files/press-start-2p-latin-400-normal.woff2, 2026-11-26 (정우형 허락: "적절하게 설정")
+- 받은 곳: npm @fontsource/press-start-2p 5.3.0 의 files/press-start-2p-latin-400-normal.woff2, 2026-11-26 (허락 받음: "적절하게 설정")
