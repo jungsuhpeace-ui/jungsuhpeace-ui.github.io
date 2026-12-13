@@ -9,6 +9,30 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <!-- interactive-widget=resizes-content: 안드로이드 크롬(108+)에서 키보드가 올라오면 화면 자체가 줄어들게 한다 (버튼이 키보드 밑에 깔리지 않게) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<script>
+// 큰 화면(태블릿·아이패드·펼친 폴더블): 폰 크기 배치 그대로 두고 화면 전체를 통째로 키운다 (계획표 F2, 2026-12-13).
+// 글자·버튼이 폰 크기 그대로라 작아 보이던 것을 고친다. 배치 너비를 520(세로로 들었을 때), 높이를 640(가로) 아래로 내리지 않고, 두 배까지만 키운다.
+// 폰(1.15배가 안 되는 화면)과 터치가 없는 PC는 그대로 둔다. 창을 나눠 쓴 화면은 창 크기로 셈한다(창 비율 = innerHeight / innerWidth).
+(function () {
+  var m = document.querySelector('meta[name=viewport]'), BASE = m.getAttribute('content'), cur = 1;
+  function fit(first) {
+    var iw = window.innerWidth, ih = window.innerHeight; if (!iw || !ih || !navigator.maxTouchPoints) return;
+    var ae = document.activeElement; if (!first && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return; // 글자판이 올라와 있으면 높이가 줄어 있으니 건너뛴다
+    var sw = screen.width, sh = screen.height, so = (screen.orientation && screen.orientation.type) || '';
+    var land = so ? so.indexOf('landscape') === 0 : Math.abs(window.orientation || 0) === 90;
+    var cw = land ? Math.max(sw, sh) : Math.min(sw, sh), ch = land ? Math.min(sw, sh) : Math.max(sw, sh);
+    var a = ih / iw, tw = Math.min(cw, ch / a), th = tw * a, s = Math.min(tw / 520, th / 640, 2);
+    if (!(s >= 1.15)) s = 1;
+    if (Math.abs(s - cur) < 0.02) return;
+    cur = s; window.BF_VS = s;
+    m.setAttribute('content', s === 1 ? BASE : 'width=' + Math.round(tw / s) + ', viewport-fit=cover, interactive-widget=resizes-content');
+  }
+  fit(true);
+  var again = function () { setTimeout(fit, 250); };
+  window.addEventListener('orientationchange', again);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', again);
+})();
+</script>
 <!--
   Breakfree 시제품 (MVP 흐름 전체) — 80년대 오락실 스타일 (2026-11-26 전면 아케이드)
   PRESS START → 꺼내기(입력) → 부수러 가기 → 예상 점수 → 용기 한 마디 + 3분 타이머 → 밀어서 격파 장전
@@ -1003,7 +1027,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const cv = $('c'), ctx = cv.getContext('2d');
   let W = 0, H = 0, dpr = 1;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min((window.devicePixelRatio || 1) * (window.BF_VS || 1), window.BF_VS > 1 ? 3 : 2); // 큰 화면은 통째로 키운 만큼 더 촘촘히 그린다 (F2)
     W = window.innerWidth; H = window.innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
   }
