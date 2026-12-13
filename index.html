@@ -149,6 +149,8 @@
   /* 트로피 카드: 부순 판마다 한 장. 앞면은 내 숫자, 뒷면은 큐브의 한마디(다음 날 열림) */
   .tcard { position: relative; margin: 0 auto 14px; width: 220px; max-width: 100%; min-height: 250px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
     background: var(--bg); border: 2px solid var(--cyan); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--cyanDD); }
+  .thead { display: flex; justify-content: space-between; align-items: center; min-height: 32px; margin: -6px 0 8px; } .thead h2.howh, .thead h2.howh small { margin: 0; } .thead .link { margin: -6px -8px -6px 0; font-size: 15px; white-space: nowrap; }
+  @media (max-height: 600px) { .tcard { min-height: 196px; padding-bottom: 26px; gap: 8px; } .card:has(.tcard) { max-height: 92vh; } } /* 낮은 화면: 카드 창의 단추 줄이 창 밖으로 밀리지 않게 (2026-12-13, 공유 단추가 늘어서) */
   .tcard.boss { border-color: var(--mag); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--magD); }
   .tcard.back { border-style: dashed; }
   .tstamp { position: absolute; top: 10px; right: 8px; padding: 2px 6px; border: 2px solid var(--yel); color: var(--yel); font-family: var(--kr); font-size: 11px; line-height: 1.3; transform: rotate(8deg); }
@@ -1640,12 +1642,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       return `<div class="tcard back ${cardKind(r)}"><div class="tno">${cardNo(i)}</div>${open ? sayHTML(tr(cardKind(r) ? 'cb_boss' : 'cb' + (i % 5 + 1))) + cubeIcon('ouch', 88) : `${cubeIcon('blink', 88)}<div class="ttxt">${tr('card_tomorrow')}</div>`}</div>`;
     }
     const head = r.before && r.after ? numLine(r.before, r.after) : r.after ? tr('r_only', { a: r.after }) : tr('r_none');
-    return `<div class="tcard ${cardKind(r)}"><div class="tno">${cardNo(i)}</div>${r.ny ? `<div class="tstamp">${esc(tr('ny_stamp', { y: r.ny }))}</div>` : ''}${cubeIcon(cardKind(r) ? 'scared' : 'smug', 88, propOf(r))}<div class="tbig">${esc(head)}</div>${cardKind(r) ? `<div class="tbos">${tr('r_boss')}</div>` : ''}<div class="ttxt">${esc(r.text)}</div><div class="tdate">${esc(fmtWhen(r.at))}</div></div>`;
+    return `<div class="tcard ${cardKind(r)}"><div class="tno">${cardNo(i)}</div>${r.ny ? `<div class="tstamp">${esc(tr('ny_stamp', { y: r.ny }))}</div>` : ''}${cubeIcon(cardKind(r) ? 'scared' : 'smug', 88, propOf(r))}<div class="tbig">${head.split(/(?<=[.。])(\s*)/).map((t, k) => k % 2 ? t + '<wbr>' : t ? `<span class="nb">${esc(t)}</span>` : '').join('')}</div>${cardKind(r) ? `<div class="tbos">${tr('r_boss')}</div>` : ''}<div class="ttxt">${esc(r.text)}</div><div class="tdate">${esc(fmtWhen(r.at))}</div></div>`;
   }
   function openCard(i, back) {
     const r = data.broken[i]; if (!r) return;
     if (back && cardOpen(r) && r.at > cardSeen) { cardSeen = r.at; try { localStorage.setItem('bf-cardseen', String(cardSeen)); } catch (e) {} }
-    openModal(`<h2 id="mTitle" class="howh"><small>MY CARD</small></h2>${cardHTML(i, back)}
+    openModal(`<div class="thead"><h2 id="mTitle" class="howh"><small>MY CARD</small></h2>${sealOn() ? `<button class="link" data-act="seal" data-i="${i}">${tr('share')}</button>` : ''}</div>${cardHTML(i, back)}
       <div class="row"><button class="primary" data-act="cardFlip" data-i="${i}" data-back="${back ? '' : 1}" data-autofocus>${tr(back ? 'card_front' : 'card_back')}</button>
       <button class="link" data-act="cards">${tr('cards_all')}</button><button class="link" data-act="closeModal">${tr('close')}</button></div>`);
     if (state === 'title') render();
@@ -1656,6 +1658,78 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       <div class="tgrid">${data.broken.map((r, i) => `<button class="tmini ${cardKind(r)}${r.at > cardSeen && cardOpen(r) ? ' new' : ''}" data-act="card" data-i="${i}">${cubeIcon(cardKind(r) ? 'scared' : 'smug', 40, propOf(r))}<small>${cardNo(i)}</small></button>`).reverse().join('')}</div>
       <div class="row"><button class="primary" data-act="closeModal" data-autofocus>${tr('close')}</button></div>`);
   }
+  // ---------- 격파 부적 (2026-12-13 아이디어 '부적처럼', UX 총괄 (23)·(24)) ----------
+  // 부순 카드를 부적 모양(세로로 긴 띠) 그림 한 장으로 꺼낸다. 행운을 준다는 물건이 아니라 '걱정 큐브를 깬 기록 = 내가 한 번 해 본 증거'다.
+  // 지킬 것: ① 효과를 약속하는 말(행운·복·합격·보호)과 진짜 종교 요소(신·절·신사 이름, 주문, 御守·御札 낱말, 흉내 낸 부적 글씨)를 넣지 않는다.
+  //    낱말은 끝난 일을 말하는 '격파'다('봉인'은 체험단 7명 중 5명이 '갖고 있으면 막아 준다'로 읽을 수 있다고 했고, 부쉈는데 봉인이라 앞뒤도 안 맞았다)
+  // ② 진짜 부적 종이(노란 종이·붉은 글씨, 흰 종이·붉은 도장)를 베끼지 않고 오락실 네온으로 그린다(첫 시안은 체험단 6명 모두 '진짜 부적 같아 꺼려진다')
+  // ③ 숫자는 사용자가 남긴 숫자만. 8은 무늬로만(위아래 점 8칸, 8각 테두리) ④ 할 일 글은 넣지 않는다(다른 공유 그림과 같은 약속, 2026-11-28)
+  // ⑤ 한국어·일본어·중국어에서만 보인다. 다른 언어에는 단추가 아예 없다(서양에서는 부적 모양이 낯설거나 꺼려질 수 있음)
+  const SEAL = { ko: '격파', ja: '撃破', 'zh-Hant': '擊破', 'zh-Hans': '击破' };
+  const sealOn = () => !!SEAL[LANG];
+  function sealCard(i) {
+    const r = data.broken[i], word = SEAL[LANG]; if (!r || !word) return null;
+    const CW = 1080, CH = 1920, U = 8, v = TH.v;
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const g = c.getContext('2d'), cs = getComputedStyle(document.documentElement);
+    const PX = cs.getPropertyValue('--pixel') || 'monospace', KR = cs.getPropertyValue('--kr') || 'sans-serif';
+    const glow = (col, blur) => { g.shadowColor = col; g.shadowBlur = blur; };
+    g.fillStyle = v['--bg']; g.fillRect(0, 0, CW, CH);
+    for (let k = 0; k < 128; k++) { // 배경 별밭 (다른 공유 그림과 같은 자리)
+      const x = (k * 197 + 61) % CW, y = (k * 331 + 97) % CH;
+      g.fillStyle = [v['--faint'], v['--muted'], v['--cyan']][k % 3]; g.fillRect(x, y, k % 5 ? 4 : 6, k % 5 ? 4 : 6);
+    }
+    // 띠: 세로로 긴 네모(약 1:2.2). 모든 선과 점은 8px 칸에 맞춘다(도트 그림). 4:5로 잘려도 띠는 다 보인다
+    const X0 = 236, Y0 = 292, PW = 608, PH = 1336, cx = CW / 2;
+    const cut = (x, y, w, h, n) => { for (let k = 0; k < n; k++) { const d = (n - k) * U; g.fillRect(x + d, y + k * U, w - 2 * d, U); g.fillRect(x + d, y + h - (k + 1) * U, w - 2 * d, U); } g.fillRect(x, y + n * U, w, h - 2 * n * U); }; // 귀퉁이를 칸 단위로 깎은 네모
+    g.fillStyle = v['--magD']; cut(X0 + 12, Y0 + 12, PW, PH, 2);                              // 어긋난 그림자
+    const INK = v['--bg'], RED = v['--magD'];                                                // 먹 대신 오락실 색: 까만 글씨, 짙은 마젠타
+    glow(v['--yel'], 34); g.fillStyle = v['--yel']; cut(X0, Y0, PW, PH, 2); glow('transparent', 0);
+    // 안쪽 테두리 한 줄과 위아래 점 여덟 칸
+    g.fillStyle = RED;
+    g.fillRect(X0 + 32, Y0 + 32, PW - 64, U); g.fillRect(X0 + 32, Y0 + PH - 40, PW - 64, U); g.fillRect(X0 + 32, Y0 + 32, U, PH - 64); g.fillRect(X0 + PW - 40, Y0 + 32, U, PH - 64);
+    g.fillStyle = RED; for (let k = 0; k < 8; k++) { const x = cx - 204 + k * 56; g.fillRect(x, Y0 + 64, 16, 16); g.fillRect(x, Y0 + PH - 80, 16, 16); }
+    // 8각 테두리 안의 큐브(맞고 꾹 참는 얼굴, 지금 테마 색 그대로)
+    const oy = Y0 + 272, R = 20;
+    for (let j = -R; j <= R; j++) for (let k = -R; k <= R; k++) { // 테두리는 짙은 마젠타, 안은 까만 화면
+      const a = Math.abs(k) + 0.5, b = Math.abs(j) + 0.5, inside = q => Math.max(a, b) <= q && a + b <= q * 1.42;
+      if (inside(R)) { g.fillStyle = inside(R - 1.6) ? INK : RED; g.fillRect(cx + k * U, oy + j * U, U, U); }
+    }
+    const bk = blockCells([cx - 4, oy + 4], 76, cardKind(r) ? 'scared' : 'ouch', propOf(r));
+    for (const q of bk.cells) { g.fillStyle = q.color; g.fillRect(q.x, q.y, bk.u, bk.u); }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    // 낱말 하나, 세로로
+    g.font = `160px ${KR}`;
+    [...word].forEach((ch, k) => { const y = Y0 + 600 + k * 172; g.fillStyle = INK; g.fillText(ch, cx + 8, y + 8); g.fillStyle = RED; g.fillText(ch, cx, y); });
+    // 대표 한마디: 사용자의 실제 숫자 그대로. 문장마다 한 줄, 숫자는 색을 달리해 옆 글자와 붙어 보이지 않게(한국어 '7이'가 '70'처럼 읽혔음)
+    const head = r.before && r.after ? numLine(r.before, r.after) : r.after ? tr('r_only', { a: r.after }) : tr('r_none');
+    const lines = head.split(/(?<=[.。])\s*/).filter(Boolean).map(t => t.split(/(\d+)/).filter(Boolean));
+    const gap = (a, b) => /\d$/.test(a) === /^\d/.test(b) || /^[.。\s]/.test(b) || /\s$/.test(a) ? 0 : 10; // 숫자와 글자 사이만 조금 띄운다(문장 부호 앞은 그대로)
+    const wOf = seg => seg.reduce((a, t, k) => a + g.measureText(t).width + (k ? gap(seg[k - 1], t) : 0), 0);
+    let fs = 80; g.font = `${fs}px ${KR}`;
+    while (fs > 44 && Math.max(...lines.map(wOf)) > PW - 112) { fs -= 4; g.font = `${fs}px ${KR}`; }
+    let y = Y0 + (cardKind(r) ? 892 : 920);
+    g.textAlign = 'left';
+    lines.forEach((seg, n) => {
+      const last = n === lines.length - 1 || lines.length === 1; let x = cx - wOf(seg) / 2;
+      seg.forEach((t, k) => {
+        const num = /^\d+$/.test(t);
+        g.fillStyle = last && num ? RED : INK; // 예상 줄도 또렷하게(흐린 색은 체험단 5명 모두 안 읽힌다고 함). 실제 숫자만 색을 달리한다
+        g.fillText(t, x, y); x += g.measureText(t).width + (seg[k + 1] ? gap(t, seg[k + 1]) : 0);
+      });
+      y += fs + 24;
+    });
+    glow('transparent', 0); g.textAlign = 'center';
+    if (cardKind(r)) { g.font = `40px ${KR}`; g.fillStyle = INK; g.fillText(tr('r_boss'), cx, y - 26, PW - 96); }
+    // 맨 아래: 카드 번호, 날짜, 앱 이름
+    const d = new Date(r.at), p2 = n => String(n).padStart(2, '0');
+    g.font = `24px ${PX}`; g.fillStyle = INK; g.fillText(`${cardNo(i)}  ${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`, cx, Y0 + PH - 172);
+    g.font = `36px ${PX}`; g.fillStyle = INK; g.fillText('BREAKFREE', cx, Y0 + PH - 112);
+    g.font = `30px ${PX}`; g.fillStyle = v['--muted']; g.fillText('@playbreakfree', cx, Y0 + PH + 56);
+    g.fillStyle = 'rgba(0,0,0,.16)'; for (let yy = 0; yy < CH; yy += 6) g.fillRect(0, yy, CW, 2); // 주사선
+    return c;
+  }
+  function shareSeal(i) { let c; try { c = sealCard(i); } catch (e) { return; } if (c) shareCanvas(c); }
   // 첫 화면의 큐브 한마디. '기다렸다·밤새·어제보다'처럼 시간을 가리키는 말은 체험단 5명 중 3명이 찔려 해서 쓰지 않는다(2026-12-07). 자기 얘기만
   let sayWait = ['say_home1', 'say_home2', 'p9'][Math.random() * 3 | 0];
   // 오늘 이미 하나 부순 날에는 '오늘도 멀쩡해. 흠집 하나 없어.'를 쓰지 않는다(체험단 12-13: 방금 부순 사람에게 앞뒤가 안 맞는다는 말 5명). 새해 기간에는 '○○년산' 대사
@@ -2461,6 +2535,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       case 'card': openCard(+b.dataset.i, false); break;
       case 'cardFlip': openCard(+b.dataset.i, !!b.dataset.back); break;
       case 'cardLast': openCard(data.broken.length - 1, false); break;
+      case 'seal': shareSeal(+b.dataset.i); break;
       case 'cardFresh': { const r = cardFresh(); if (r) openCard(data.broken.indexOf(r), true); break; }
       case 'shareRecap': shareRecap(); break;
       case 'shareClip': shareClip(); break;
