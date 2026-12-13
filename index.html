@@ -70,7 +70,10 @@
   [hidden] { display: none !important; }
   canvas { display: block; position: fixed; inset: 0; touch-action: none; image-rendering: pixelated; }
   button { font: inherit; color: inherit; border-radius: 0; }
-  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--yel); outline-offset: 3px; }
+  button:focus-visible, input:focus-visible, a:focus-visible, select:focus-visible, [role=button]:focus-visible { outline: 2px solid var(--yel); outline-offset: 3px; }
+  /* 화면 읽기 도구에만 들리는 글(.sr)과, 화면이 바뀔 때 초점을 받는 글(tabindex=-1)은 눈에 보이는 테두리를 그리지 않는다 (계획표 F12, 2026-12-13) */
+  .sr { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
+  [tabindex="-1"]:focus { outline: none; }
 
   /* 브라운관 느낌: 주사선 + 가장자리 어둡게 (모든 화면 위에 덮임, 터치는 통과) */
   body::after { content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none;
@@ -116,9 +119,12 @@
   .start.quiet { font-size: 11px; color: var(--muted); text-shadow: none; }
   @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
-  .dots { display: flex; gap: 8px; }
-  .dots i { width: 8px; height: 8px; background: var(--faint); }
-  .dots i.on { background: var(--yel); box-shadow: 0 0 8px color-mix(in srgb, var(--yel) 80%, transparent); }
+  /* 큐브 고르는 점: 밀기를 못 쓰는 사람(화면 읽기·스위치·글자판)도 바꿀 수 있게 단추로 (계획표 F12, 2026-12-13). 보이는 점은 작게, 누르는 칸은 36×44.
+     지금 큐브는 색만이 아니라 크기로도 구분한다(8px → 12px). 꺼진 점은 --faint(대비 2:1 안팎) 대신 --muted */
+  .dots { display: flex; gap: 0; }
+  .dots .dot { position: relative; width: 36px; height: 44px; margin: -22px 0 -14px; padding: 0; background: none; border: 0; cursor: pointer; }
+  .dots .dot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--muted); }
+  .dots .dot.on::before { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: var(--yel); box-shadow: 0 0 8px color-mix(in srgb, var(--yel) 80%, transparent); }
 
   /* 오락실 버튼: 두툼한 네모, 아래에 딱딱한 그림자, 누르면 쑥 들어감 */
   .primary { position: relative; background: var(--btn); color: var(--btn-fg); border: 0; padding: 14px 28px; min-width: 216px; min-height: 52px;
@@ -155,7 +161,7 @@
   .sealpv canvas { position: static; inset: auto; touch-action: auto; display: block; height: calc(var(--h) * 1.326); width: auto; max-width: none; margin: calc(var(--h) * -0.174) 0 0 calc(var(--h) * -0.1354); image-rendering: auto; }
   @media (max-height: 600px) { .sealpv { --h: 34vh; } }
   .sealcols { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin: 0 0 12px; } .seallb { flex: 0 0 100%; text-align: center; font-size: 12px; line-height: 14px; color: var(--muted); } .sealc { flex: none; }
-  .sealc { width: 40px; height: 40px; padding: 0; border: 3px solid; cursor: pointer; box-sizing: border-box; } .sealc.on { outline: 3px solid var(--fg); outline-offset: 2px; }
+  .sealc { width: 40px; height: 40px; padding: 0; border: 3px solid; cursor: pointer; box-sizing: border-box; position: relative; } .sealc::after { content: ''; position: absolute; inset: -5px -7px; } /* 누르는 칸 44px, 옆 칸과 겹치지 않게 (계획표 F12) */ .sealc.on { outline: 3px solid var(--fg); outline-offset: 2px; }
   @media (max-height: 600px) { .tcard { min-height: 196px; padding-bottom: 26px; gap: 8px; } .card:has(.tcard) { max-height: 92vh; } } /* 낮은 화면: 카드 창의 단추 줄이 창 밖으로 밀리지 않게 (2026-12-13, 공유 단추가 늘어서) */
   .tcard.boss { border-color: var(--mag); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--magD); }
   .tcard.back { border-style: dashed; }
@@ -231,7 +237,8 @@
   .log li span { min-width: 0; overflow-wrap: anywhere; }
   .log li em { font-family: var(--pixel); font-size: 12px; font-style: normal; color: var(--yel); }
   .log li time { grid-column: 2; font-size: 12px; color: var(--muted); align-self: center; }
-  .log li .rm { justify-self: end; min-height: 32px; font-size: 12px; padding: 4px 6px; }
+  .log li .rm { justify-self: end; min-height: 32px; font-size: 12px; padding: 4px 6px; position: relative; }
+  .log li .rm::after { content: ''; position: absolute; inset: -6px -4px; } /* 보이는 크기는 그대로 두고 누르는 칸만 44px로 (계획표 F12) */
   .card .row { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
   .card .primary { min-width: 120px; font-size: 16px; min-height: 44px; padding: 10px 20px; }
   .resets { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; }
@@ -258,6 +265,9 @@
   #panel .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #panel .themes button { margin-top: 0; display: flex; align-items: center; gap: 6px; padding: 6px; text-align: left; line-height: 1.3; }
   #panel .themes button[aria-pressed="true"] { border-color: var(--yel); color: var(--yel); }
+  /* 고른 칸은 색만이 아니라 모서리의 네모 불로도 표시한다 (색 구분이 어려운 사람, 계획표 F12, 2026-12-13) */
+  #panel .themes button, .chip.when { position: relative; }
+  #panel .themes button[aria-pressed="true"]::after, .chip.when[aria-pressed="true"]::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; background: var(--yel); }
   /* 섞기(서포터 꾸미기): 색 칸 맨 아래 한 줄을 다 쓰고, 무엇을 하는지 작은 글로 함께 적는다. 켜져 있는 동안에는 작은 글이 지금 색 이름으로 바뀐다 (2026-12-11) */
   #panel .themes .mix { grid-column: 1 / -1; }
   #panel .themes .mix .sw { width: 42px; }
@@ -304,7 +314,7 @@
   .chip.when[aria-pressed="true"] { border-color: var(--yel); color: var(--yel); }
   button.clock { background: none; border: 0; cursor: pointer; min-height: 44px; }
   @media (max-height: 600px) { .phrase { font-size: 17px; line-height: 1.4; } .clock:not(.done) { font-size: 26px; padding: 2px 0; } }
-  button.clock:not(.done)::after { content: '▾'; font-family: var(--kr); font-size: 24px; color: var(--cyan); margin-left: 8px; vertical-align: middle; text-shadow: none; } /* 체험단 14명 전원이 14px 흐린 ▾를 점으로 봄 (2026-12-07): 크고 밝게 */
+  button.clock:not(.done)::after { content: '▾'; content: '▾' / ''; font-family: var(--kr); font-size: 24px; color: var(--cyan); margin-left: 8px; vertical-align: middle; text-shadow: none; } /* 체험단 14명 전원이 14px 흐린 ▾를 점으로 봄 (2026-12-07): 크고 밝게 */
   /* 예상 대 실제: 이 앱의 핵심 비교라서 숫자를 크게 */
   .vs { display: flex; align-items: flex-end; justify-content: center; gap: 16px; }
   .vs div { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; color: color-mix(in srgb, var(--muted) 55%, var(--fg)); }
@@ -321,6 +331,7 @@
   #mid .big { transition: opacity .25s; }
   #mid .vs b.land { animation: land .35s steps(4); }
   @keyframes land { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { #mid .vs b.land { animation: none; } }
   .card .vs b { font-size: 28px; }
   .codex { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
   .codex li { display: flex; gap: 8px; align-items: center; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
@@ -338,7 +349,8 @@
   .card p.cap.wcap { font-size: 16px; color: var(--fg); margin-bottom: 16px; }
   .wline { font-family: var(--pixel); font-size: 12px; line-height: 1.6; color: var(--grn); text-shadow: 0 0 8px color-mix(in srgb, var(--grn) 60%, transparent); }
   .wline em { font-style: normal; color: var(--mag); font-family: var(--pixel); font-size: 10px; }
-  .wtap { background: none; border: 0; padding: 4px 8px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .wtap { background: none; border: 0; padding: 4px 8px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; position: relative; }
+  .wtap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); } /* 글 줄은 낮아도 누르는 칸은 44px (계획표 F12) */
   .wline.wtap { font-family: var(--kr); font-size: 14px; }
   .wline.wfirst { font-size: 17px; color: var(--yel); text-shadow: 0 0 10px color-mix(in srgb, var(--yel) 60%, transparent); }
   .sub.mine.wtap { font-family: var(--kr); display: block; margin-left: auto; margin-right: auto; }
@@ -375,9 +387,9 @@
   .sub.guide { text-wrap: balance; } .sub.guide span { white-space: nowrap; } /* 첫 판 안내 한 줄: 단계 하나는 한 줄에 두고 화살표에서만 줄을 바꾼다('예상과 실/제 비교', 'Try / it, break it' 막기, 2026-12-13) */
 </style>
 
-<canvas id="c"></canvas>
+<canvas id="c" aria-hidden="true"></canvas>
 <div class="bar">
-  <button id="gear" aria-label="메뉴: 손맛 설정">MENU</button>
+  <button id="gear" aria-label="MENU: 손맛 설정" aria-expanded="false" aria-controls="panel">MENU</button>
   <button id="skyBtn" data-act="sky" hidden></button>
   <button id="countBtn" data-act="log" aria-label="부순 기록 보기">CLEAR<b id="num">000</b></button>
 </div>
@@ -385,11 +397,13 @@
 <div class="zone" id="top"></div>
 <div class="zone" id="mid"></div>
 <div class="zone" id="bottom"></div>
-<div id="toast"></div>
+<div id="toast" aria-hidden="true"></div>
 <div id="rot" role="status"></div>
+<!-- 화면 읽기 도구(VoiceOver·TalkBack)에만 들리는 한 줄: CLEAR!, HIT 1/3, 시간 끝, 잠깐 떴다 사라지는 알림 (계획표 F12, 2026-12-13) -->
+<div id="sr" class="sr" role="status" aria-live="polite"></div>
 <div id="modal" hidden></div>
 <input type="file" id="bkFile" accept=".txt,.json,text/plain,application/json" hidden>
-<div id="panel" hidden>
+<div id="panel" role="group" aria-label="MENU" tabindex="-1" hidden>
   <!-- 언어는 맨 위에, 이름은 다섯 언어로 함께 (말을 못 읽어도 찾을 수 있게. 11-25) -->
   <label for="langSel" class="langLbl">언어 · Language · 言語 · 语言 · 語言</label>
   <select id="langSel"></select>
@@ -400,14 +414,14 @@
   <button id="supBtn" data-act="sup" hidden></button>
   <label id="jukeLbl">JUKEBOX</label>
   <div class="themes" id="juke" role="group" aria-labelledby="jukeLbl"></div>
-  <label class="adv"><span data-t="hitstop">히트 스톱(멈칫)</span> <span class="v" id="v_hitstop"></span></label>
-  <input class="adv" type="range" id="hitstop" min="0" max="300" step="10">
-  <label class="adv"><span data-t="shake">화면 흔들림</span> <span class="v" id="v_shake"></span></label>
-  <input class="adv" type="range" id="shake" min="0" max="40" step="1">
-  <label class="adv"><span data-t="shards">파편 수</span> <span class="v" id="v_shards"></span></label>
-  <input class="adv" type="range" id="shards" min="10" max="160" step="5">
-  <label><span data-t="vol">소리 크기</span> <span class="v" id="v_vol"></span></label>
-  <input type="range" id="vol" min="0" max="1" step="0.05">
+  <label class="adv" for="hitstop"><span data-t="hitstop" id="t_hitstop">히트 스톱(멈칫)</span> <span class="v" id="v_hitstop"></span></label>
+  <input class="adv" type="range" id="hitstop" aria-labelledby="t_hitstop" min="0" max="300" step="10">
+  <label class="adv" for="shake"><span data-t="shake" id="t_shake">화면 흔들림</span> <span class="v" id="v_shake"></span></label>
+  <input class="adv" type="range" id="shake" aria-labelledby="t_shake" min="0" max="40" step="1">
+  <label class="adv" for="shards"><span data-t="shards" id="t_shards">파편 수</span> <span class="v" id="v_shards"></span></label>
+  <input class="adv" type="range" id="shards" aria-labelledby="t_shards" min="10" max="160" step="5">
+  <label for="vol"><span data-t="vol" id="t_vol">소리 크기</span> <span class="v" id="v_vol"></span></label>
+  <input type="range" id="vol" aria-labelledby="t_vol" min="0" max="1" step="0.05">
   <label class="chk"><input type="checkbox" id="vib"> <span data-t="vib">진동</span></label>
   <button id="howBtn" data-act="how">HOW TO PLAY</button>
   <button id="reset" data-t="reset">기본값</button>
@@ -476,13 +490,15 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     try { return new Intl.DateTimeFormat(LOCALE[LANG], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(x); }
     catch (e) { return `${x.getMonth() + 1}/${x.getDate()} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`; }
   };
+  function countLabel() { const n = +($('num').textContent) || 0; $('countBtn').setAttribute('aria-label', 'CLEAR ' + n + '. ' + tr('aria_log')); }
   function applyStatic() {
     document.documentElement.lang = LANG; if (typeof langLabel === 'function') langLabel();
     document.documentElement.setAttribute('translate', 'no'); document.documentElement.classList.add('notranslate');
     document.title = tr('page_title');
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
-    $('gear').setAttribute('aria-label', tr('aria_menu'));
-    $('countBtn').setAttribute('aria-label', tr('aria_log'));
+    // 이름표는 보이는 글자(MENU, CLEAR 숫자)로 시작한다: 음성 명령(Voice Control)은 보이는 글자로 단추를 부른다 (계획표 F12, 2026-12-13)
+    $('gear').setAttribute('aria-label', 'MENU: ' + tr('aria_menu').split(/[:：]\s*/).pop());
+    countLabel();
     $('skyBtn').setAttribute('aria-label', tr(LAB ? 'aria_mysky' : 'aria_sky'));
     const PRIV = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant'].includes(LANG) ? LANG : 'en'; // 새 다섯 언어는 방침을 옮기지 않고 영어 페이지로 잇는다 (2026-12-13)
     $('privacyLink').href = 'privacy/' + PRIV + '.html';
@@ -837,14 +853,20 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     for (const k of Object.keys(DEFAULTS)) {
       const el = $(k), out = $('v_' + k);
       if (el.type === 'checkbox') { el.checked = !!S[k]; el.onchange = () => { S[k] = el.checked ? 1 : 0; saveS(); }; continue; }
-      el.value = S[k]; out.textContent = fmt[k](S[k]);
-      el.oninput = () => { S[k] = parseFloat(el.value); out.textContent = fmt[k](S[k]);
+      el.value = S[k]; out.textContent = fmt[k](S[k]); el.setAttribute('aria-valuetext', fmt[k](S[k]));
+      el.oninput = () => { S[k] = parseFloat(el.value); out.textContent = fmt[k](S[k]); el.setAttribute('aria-valuetext', fmt[k](S[k]));
         if (k === 'vol' && master) master.gain.value = S.vol; saveS(); };
     }
   }
   bindPanel();
   $('reset').onclick = () => { Object.assign(S, DEFAULTS); saveS(); bindPanel(); if (master) master.gain.value = S.vol; };
   $('gear').onclick = () => { $('panel').hidden = !$('panel').hidden; renderJuke(); if (!$('panel').hidden) ensureHist(); else dropHist(); };
+  // 메뉴가 열리면 화면 읽기 초점을 메뉴 칸으로 옮기고(칸이 문서 맨 끝에 있어 그대로 두면 화면 전체를 지나야 닿는다), 닫히면 MENU 단추로 돌려 준다.
+  // 여닫는 곳이 여러 군데라 hidden 속성이 바뀌는 것을 지켜본다 (계획표 F12, 2026-12-13)
+  new MutationObserver(() => {
+    const p = $('panel'), open = !p.hidden; $('gear').setAttribute('aria-expanded', String(open));
+    try { if (open) p.focus({ preventScroll: true }); else if (!document.activeElement || document.activeElement === document.body || p.contains(document.activeElement)) $('gear').focus({ preventScroll: true }); } catch (e) {} // 닫힐 때 초점이 갈 곳을 잃었으면 MENU로
+  }).observe($('panel'), { attributes: true, attributeFilter: ['hidden'] });
   // 메뉴 바깥 어디를 눌러도 닫힌다 (전에는 캔버스를 눌렀을 때만 닫혀서, 글자나 버튼 위를 누르면 그대로였다. 2026-12-03 시험)
   document.addEventListener('pointerdown', e => { if (!$('panel').hidden && !e.target.closest('#panel, #gear')) { $('panel').hidden = true; dropHist(); } }, true);
 
@@ -1487,19 +1509,34 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   });
   if (histDeep()) ensureHist(); // 이어가기로 타이머·장전·실제 점수 화면에서 시작했을 때도 뒤로가기가 먼저 그 화면을 닫게
 
+  // ---------- 화면 읽기 도구 (VoiceOver·TalkBack, 계획표 F12, 2026-12-13) ----------
+  // srSay: 눈에는 안 보이고 화면 읽기 도구에만 들리는 한 줄. 같은 말이 이어져도 다시 읽히게 비웠다가 넣고, 조금 뒤 지운다(지나간 말이 남아 읽히지 않게)
+  let srT = 0, srT2 = 0;
+  function srSay(msg) { const el = $('sr'); if (!el) return; clearTimeout(srT); clearTimeout(srT2); el.textContent = ''; srT = setTimeout(() => { el.textContent = msg; srT2 = setTimeout(() => { el.textContent = ''; }, 4000); }, 80); }
+  // focusScreen: 화면이 바뀌면 초점을 새 화면의 첫 글(또는 지금 누를 단추)로 옮긴다. 그대로 두면 초점이 사라진 단추에 남아 맨 위 MENU부터 다시 읽는다.
+  // 눈에 보이는 변화는 없다(tabindex=-1 글에는 테두리를 그리지 않는다). 입력 화면은 원래대로 입력 칸이 초점을 받는다. 창·메뉴가 열려 있으면 건드리지 않는다
+  const FOCUS_AT = { title: '#bottom .start', home: '#label', fear: '#bottom .q', timer: '#label', armed: '[data-act="breakBtn"]', after: '#bottom .q', result: '#mid .big', sky: '#top > :first-child', input: '#mid .q' };
+  function focusEl(el) { if (!el) return false; try { if (!el.matches('button, a[href], input, select, [tabindex]')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } catch (e) {} return document.activeElement === el; }
+  function focusScreen(s) {
+    if (s === 'broken') { srSay('CLEAR!'); return; }
+    if (!$('modal').hidden || !$('panel').hidden) return;
+    if (s === 'input' && !(showHints && inputMode !== 'done')) return; // 입력 칸이 곧 초점을 받는다(render)
+    const sel = FOCUS_AT[s]; if (sel) focusEl(document.querySelector(sel));
+  }
   function go(s) {
     if (state === 'result' && s !== 'result') maybeReview(afterResult ? 350 + afterResult.ms + 700 : 900);
     if (state === 'result' && s !== 'result' && afterResult) { const a = afterResult; afterResult = null; setTimeout(() => { toast(a.msg, a.ms); sndCombo(); }, 350); }
     if (mixDue && BASE[s]) mixRoll(); // 섞기: 판이 끝난 뒤 처음 화면·큐브 화면으로 나올 때 다음 색으로
     if (s === 'home' && state !== 'home') sayHome = sayOnce || (NY() ? tr('say_ny', { y: NY() }) : propSay(data.items[cur]) || tr(todayCount() > 0 || Math.random() < 0.5 ? 'say_home1' : 'say_home2')); sayOnce = '';
-    state = s; stateT = nowS(); if (s !== 'home') confirmDel = false; if (histDeep()) ensureHist(); else dropHist(); render(); }
+    state = s; stateT = nowS(); if (s !== 'home') confirmDel = false; if (histDeep()) ensureHist(); else dropHist(); render(); focusScreen(s); }
 
   // 전·후 점수는 같은 질문, 같은 양끝으로 묻는다 (그래야 "예상 → 실제" 비교가 성립한다)
   function chipsHTML(q, kind, sub) {
     const lo = tr('scale_lo'), hi = tr('scale_hi');
-    return `<div class="q">${q}</div>${sub ? `<div class="sub">${sub}</div>` : ''}
-      <div class="chips">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="chip" data-act="${kind}" data-n="${n}">${n}</button>`).join('')}</div>
-      <div class="scale"><span>1 ${lo}</span><span>10 ${hi}</span></div>
+    // 화면 읽기: 질문이 묶음 이름이 되고, 1과 10은 양끝 말을 함께 읽는다(아래 양끝 줄은 같은 말이라 건너뛴다). 계획표 F12
+    return `<div class="q" id="chipQ">${q}</div>${sub ? `<div class="sub">${sub}</div>` : ''}
+      <div class="chips" role="group" aria-labelledby="chipQ">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="chip" data-act="${kind}" data-n="${n}"${n === 1 ? ` aria-label="1, ${esc(lo)}"` : n === 10 ? ` aria-label="10, ${esc(hi)}"` : ''}>${n}</button>`).join('')}</div>
+      <div class="scale" aria-hidden="true"><span>1 ${lo}</span><span>10 ${hi}</span></div>
       <button class="link" data-act="${kind}" data-n="">${tr('skip')}</button>`;
   }
 
@@ -2104,7 +2141,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         bot.innerHTML = confirmDel
           ? `<div class="q">${tr('del_q')}</div>
              <div class="links"><button class="link" data-act="delYes" style="color:var(--fg)">${tr('del_yes')}</button><button class="link" data-act="delNo">${tr('cancel')}</button></div>`
-          : `${n > 1 ? `<div class="dots">${data.items.map((_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+          : `${n > 1 ? `<div class="dots" role="group">${data.items.map((x, i) => `<button class="dot${i === cur ? ' on' : ''}" data-act="pick" data-i="${i}" aria-label="${i + 1}/${n} ${esc(x.text)}" aria-pressed="${i === cur}"></button>`).join('')}</div>` : ''}
              <button class="primary" data-act="go">${tr('btn_go')}</button>
              <div class="links">
                <button class="link" data-act="add" ${n >= 3 ? 'disabled' : ''}>${tr('add', { n })}</button>
@@ -2120,7 +2157,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         bot.innerHTML = chipsHTML(tr('fear_q'), 'fear', tr(LAB && worry().x ? 'fear_sub_ok' : 'fear_sub'));
         break;
       case 'timer':
-        top.innerHTML = `<button class="clock${timerEnd < 0 ? ' done' : ''}" id="clock" data-act="timerPick" aria-label="${esc(tr('timer_hint'))}">${timerEnd < 0 ? tr('no_timer') : ''}</button>
+        top.innerHTML = `<button class="clock${timerEnd < 0 ? ' done' : ''}" id="clock" data-act="timerPick" aria-describedby="clockHint">${timerEnd < 0 ? tr('no_timer') : ''}</button><span id="clockHint" hidden>${esc(tr('timer_hint'))}</span>
           <div class="sub">${tr('put_phone')}</div>${sayHTML(pastLine(it) || tr(phrase))}`;
         // 밀기 칸을 없앰 (2026-12-07 첫 손맛): 버튼 한 번이면 장전, 큐브를 바로 크게 그어도 그 자리에서 부서진다
         bot.innerHTML = `<button class="primary" data-act="armBtn">${tr('slide')}</button>
@@ -2214,7 +2251,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   // 홈에서는 큐브 말풍선 위에 뜨므로 한 줄 알림도 상자에 담는다(2026-12-13 체험단 6명이 겹쳐 안 읽힌다고 함)
   function toast(msg, ms, act) {
-    const t = $('toast'); t.textContent = msg; t.classList.toggle('box', msg.includes('\n') || state === 'home'); t.classList.add('on');
+    const t = $('toast'); t.textContent = msg; srSay(msg); t.classList.toggle('box', msg.includes('\n') || state === 'home'); t.classList.add('on');
     toast.act = act || null; // 알림을 누르면 할 일. 다음 알림이 뜨면 지워진다
     clearTimeout(toast.h); toast.h = setTimeout(() => { t.classList.remove('on'); toast.act = null; }, ms || 2200);
   }
@@ -2265,8 +2302,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
 
   // ---------- 창(모달): 열면 안으로 초점, 닫으면 원래 버튼으로 ----------
   let modalReturn = null;
+  // 창이 떠 있는 동안 뒤 화면(위 줄·큐브 이름·세 구역)은 화면 읽기와 글자판 초점에서 뺀다. 눈에는 그대로 보인다 (계획표 F12, 2026-12-13)
+  function behind(on) { document.querySelectorAll('.bar, #label, .zone').forEach(el => { try { el.inert = !!on; } catch (e) {} }); }
   function openModal(html, focusSel) {
     if ($('modal').hidden) modalReturn = document.activeElement;
+    behind(true);
     $('modal').innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">${html}</div>`;
     $('modal').hidden = false; ensureHist();
     const f = (focusSel && $('modal').querySelector(focusSel)) || $('modal').querySelector('[data-autofocus]') || $('modal').querySelector('button, a');
@@ -2276,12 +2316,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (focusSel && f && f.scrollIntoView) { try { f.scrollIntoView({ block: 'nearest' }); } catch (e) {} } else card.scrollTop = 0;
   }
   function closeModal() {
-    $('modal').hidden = true; $('modal').innerHTML = ''; confirmKey = ''; dropHist();
+    $('modal').hidden = true; $('modal').innerHTML = ''; confirmKey = ''; dropHist(); behind(false);
     if (crisisOpen) { crisisOpen = false; bgmLevel(state); }
     try { if (modalReturn && document.contains(modalReturn)) modalReturn.focus(); } catch (e) {}
     modalReturn = null;
   }
   document.addEventListener('keydown', e => {
+    // 글자판·스위치로 쓰는 사람 (계획표 F12, 2026-12-13): 단추 노릇을 하는 칸은 Enter·Space로 누르고, Esc는 열린 메뉴를 닫고, 큐브 화면에서는 좌우 화살표로 큐브를 바꾼다
+    const rb = e.target && e.target.closest ? e.target.closest('[role="button"][data-act]') : null;
+    if (rb && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); rb.click(); return; }
+    if (e.key === 'Escape' && !$('panel').hidden) { e.preventDefault(); $('panel').hidden = true; dropHist(); return; }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && state === 'home' && data.items.length > 1 && $('modal').hidden && $('panel').hidden && !confirmDel && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || '')) {
+      const n = data.items.length; cur = (cur + (e.key === 'ArrowRight' ? 1 : -1) + n) % n; spawnT = nowS(); render(); focusEl($('bottom').querySelector('.dot.on')); e.preventDefault(); return;
+    }
     if ($('modal').hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
     if (e.key !== 'Tab') return;
@@ -2353,7 +2400,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     for (let i = n - 1; i >= 0; i--) {
       const r = data.broken[i];
       rows.push(`<li><i>${String(i + 1).padStart(2, '0')}</i><span>${esc(r.text)}</span><em>${r.before ?? '–'} → ${r.after ?? '–'}</em><time>${d(r.at)}</time>
-        <button class="link rm" data-act="rmRec" data-i="${i}">${tr(confirmKey === 'rm' + i ? 'log_rm_yes' : 'log_rm')}</button></li>`);
+        <button class="link rm" data-act="rmRec" data-i="${i}" aria-label="${esc(tr(confirmKey === 'rm' + i ? 'log_rm_yes' : 'log_rm') + ': ' + r.text)}">${tr(confirmKey === 'rm' + i ? 'log_rm_yes' : 'log_rm')}</button></li>`);
     }
     const resets = [];
     if (n) resets.push(`<button class="link" data-act="clearLog">${tr(confirmKey === 'clearLog' ? 'log_clear_yes' : 'log_clear', { n, s: pl(n) })}</button>`);
@@ -2504,6 +2551,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     switch (a) {
       case 'start': startGame(); break;
       case 'go': go('fear'); break;
+      case 'pick': { const i = +b.dataset.i; if (state === 'home' && data.items[i] && i !== cur) { cur = i; spawnT = nowS(); confirmDel = false; render(); } focusEl($('bottom').querySelector('.dot.on')); break; } // 점을 눌러 큐브 바꾸기(밀기와 같은 일)
       case 'add': if (data.items.length < 3) { inputMode = 'start'; showHints = false; go('input'); } break;
       case 'addDone': inputMode = 'done'; showHints = false; go('input'); break;
       case 'toggleMode': {
@@ -2607,6 +2655,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         if (confirmKey !== 'resetAll') { confirmKey = 'resetAll'; openLog('[data-act="resetAll"]'); break; }
         data = { items: [], broken: [], run: null }; persist(); starAnim = null; pendingRec = null; cur = 0; closeModal(); go('input'); break;
     }
+    // 같은 화면이 다시 그려져 누른 단추가 사라졌으면(예: '지우기' → '지울까?') 초점을 같은 일을 하는 새 단추나 새로 뜬 질문으로 돌려 준다 (계획표 F12).
+    // 초점이 이미 다른 데로 갔으면(화면 전환·창) 건드리지 않는다
+    if (!b.isConnected && $('modal').hidden && $('panel').hidden && (!document.activeElement || document.activeElement === document.body)) {
+      const same = [...document.querySelectorAll('.zone [data-act]')].find(x => x.dataset.act === a && (x.dataset.n || '') === (b.dataset.n || ''));
+      if (!focusEl(same || $('bottom').querySelector('.q'))) focusScreen(state);
+    }
   });
   document.addEventListener('submit', e => {
     if (e.target.id !== 'inForm') return;
@@ -2649,7 +2703,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const pl = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1;
     dmg.n++; dmg.t = now; dmg.dir = [(c[0] - p[0]) / pl, (c[1] - p[1]) / pl];
     ensureAudio(); sndHurt(); vibrate(22);
-    const ban = $('hitBan'); if (ban) ban.textContent = `HIT ${dmg.n}/${HITS}`;
+    const ban = $('hitBan'); if (ban) ban.textContent = `HIT ${dmg.n}/${HITS}`; srSay(`HIT ${dmg.n}/${HITS}`);
     { const sy = $('say'); if (sy) sy.innerHTML = sayInner(tr('say_hit')); }
   }
   // 그은 선을 기준으로 블록의 칸들이 양쪽으로 튄다. 파편은 전부 네모 도트
@@ -2809,7 +2863,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       const el = $('clock'), remain = Math.max(0, timerEnd - Date.now());
       if (el) {
         if (remain > 0) { const sec = Math.ceil(remain / 1000), txt = `${String(sec / 60 | 0).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; if (el.textContent !== txt) el.textContent = txt; }
-        else if (!timerDone) { timerDone = true; el.className = 'clock done'; el.textContent = tr('timer_end'); sndDing(); vibrate(40); }
+        else if (!timerDone) { timerDone = true; el.className = 'clock done'; el.textContent = tr('timer_end'); srSay(tr('timer_end')); sndDing(); vibrate(40); }
       }
     }
 
@@ -2889,7 +2943,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     }
     ctx.globalAlpha = 1;
     if (bigSky) drawSkyExtras(now, nB, sky, pos);
-    if (count !== shownCount) { shownCount = count; numEl.textContent = String(count).padStart(3, '0'); }
+    if (count !== shownCount) { shownCount = count; numEl.textContent = String(count).padStart(3, '0'); countLabel(); }
 
     // 블록
     if (showCube) {
@@ -2921,6 +2975,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (shards.length && state !== 'frozen') {
       const k = s0 / 100;
       for (const p of shards) {
+        if (RM.matches) { // 움직임 줄이기: 파편이 날아가지 않고 제자리에서 옅어진다(깜빡임도 없음). 부서졌다는 뜻은 남긴다 (계획표 F12, 2026-12-13)
+          if (p.life > 0.6) p.life = 0.6; p.life -= dt; if (p.life <= 0) continue;
+          const w = Math.ceil(p.w); ctx.globalAlpha = Math.max(0, p.life / 0.6); ctx.fillStyle = p.color; ctx.fillRect(R(p.x - w / 2), R(p.y - w / 2), w, w); ctx.globalAlpha = 1; continue;
+        }
         p.vy += 1500 * k * dt; p.vx *= 0.992; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
         if (p.life <= 0 || (p.life < 0.35 && Math.floor(p.life * 24) % 2)) continue;
         const w = Math.ceil(p.w);
@@ -2930,6 +2988,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     }
 
     // 불꽃
+    if (RM.matches && (sparks.length || rings.length)) { sparks = []; rings = []; } // 움직임 줄이기: 사방으로 튀는 불꽃과 퍼지는 고리는 그리지 않는다
     for (const p of sparks) {
       p.life -= dt; p.vx *= 0.9; p.vy *= 0.9; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.life <= 0) continue;
@@ -2948,7 +3007,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     }
     rings = rings.filter(r => now - r.t < 0.42);
     // 벤 자국: 도트로 이은 선
-    if (cut && (state === 'frozen' || (state === 'broken' && now - stateT < 0.28 && Math.floor((now - stateT) * 30) % 2 === 0))) {
+    if (cut && (state === 'frozen' || (state === 'broken' && now - stateT < 0.28 && (RM.matches || Math.floor((now - stateT) * 30) % 2 === 0)))) {
       const ext = cut.len * 0.8, total = cut.len + ext * 2, n = total / 6 | 0;
       ctx.save(); ctx.shadowColor = TH.v['--cyan']; ctx.shadowBlur = 12; ctx.fillStyle = '#ffffff';
       for (let i = 0; i <= n; i++) {
