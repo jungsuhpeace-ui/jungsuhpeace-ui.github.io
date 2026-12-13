@@ -153,8 +153,8 @@
   /* 미리 보기는 띠 둘레만 잘라 크게 보여 준다(보내는 그림은 1080x1920 그대로) */
   .sealpv { --h: min(42vh, 300px); height: var(--h); width: calc(var(--h) * 0.475); overflow: hidden; margin: 0 auto 10px; border: 2px solid var(--line); box-sizing: content-box; }
   .sealpv canvas { position: static; inset: auto; touch-action: auto; display: block; height: calc(var(--h) * 1.326); width: auto; max-width: none; margin: calc(var(--h) * -0.174) 0 0 calc(var(--h) * -0.1354); image-rendering: auto; }
-  @media (max-height: 600px) { .sealpv { --h: 36vh; } }
-  .sealcols { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; }
+  @media (max-height: 600px) { .sealpv { --h: 34vh; } }
+  .sealcols { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin: 0 0 12px; } .seallb { flex: 0 0 100%; text-align: center; font-size: 12px; line-height: 14px; color: var(--muted); } .sealc { flex: none; }
   .sealc { width: 40px; height: 40px; padding: 0; border: 3px solid; cursor: pointer; box-sizing: border-box; } .sealc.on { outline: 3px solid var(--fg); outline-offset: 2px; }
   @media (max-height: 600px) { .tcard { min-height: 196px; padding-bottom: 26px; gap: 8px; } .card:has(.tcard) { max-height: 92vh; } } /* 낮은 화면: 카드 창의 단추 줄이 창 밖으로 밀리지 않게 (2026-12-13, 공유 단추가 늘어서) */
   .tcard.boss { border-color: var(--mag); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--magD); }
@@ -1705,7 +1705,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     g.fillRect(X0 + 32, Y0 + 32, PW - 64, U); g.fillRect(X0 + 32, Y0 + PH - 40, PW - 64, U); g.fillRect(X0 + 32, Y0 + 32, U, PH - 64); g.fillRect(X0 + PW - 40, Y0 + 32, U, PH - 64);
     for (let k = 0; k < 8; k++) { const x = cx - 204 + k * 56; g.fillRect(x, Y0 + 64, 16, 16); g.fillRect(x, Y0 + PH - 80, 16, 16); }
     // 8각 창 안의 큐브(맞고 꾹 참는 얼굴, 예상보다 무거웠던 판은 놀란 얼굴. 지금 테마 색 그대로)
-    const oy = Y0 + 272, R = 20;
+    const oy = Y0 + (cjk ? 272 : 312), R = 20;
     for (let j = -R; j <= R; j++) for (let k = -R; k <= R; k++) { // 테두리는 강조 색, 안은 까만 화면
       const a = Math.abs(k) + 0.5, b = Math.abs(j) + 0.5, inside = q => Math.max(a, b) <= q && a + b <= q * 1.42;
       if (inside(R)) { g.fillStyle = inside(R - 1.6) ? '#07040c' : (P.line || P.hi); g.fillRect(cx + k * U, oy + j * U, U, U); }
@@ -1713,10 +1713,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const bk = blockCells([cx - 4, oy + 4], 76, cardKind(r) ? 'scared' : 'ouch', propOf(r));
     for (const q of bk.cells) { g.fillStyle = q.color; g.fillRect(q.x, q.y, bk.u, bk.u); }
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    // 낱말 하나, 세로로. 한·일·중은 두 글자를 크게, 로마자는 한 글자씩 쌓는다(오락실 세로 간판)
-    const chs = [...word], wfs = cjk ? 160 : 60, wst = cjk ? 172 : 66, wy0 = Y0 + (cjk ? 600 : 516);
-    g.font = `${wfs}px ${cjk ? KR : PX}`;
-    chs.forEach((ch, k) => { const y = wy0 + k * wst, o = cjk ? 8 : 6; g.fillStyle = P.sh; g.fillText(ch, cx + o, y + o); g.fillStyle = P.hi; g.fillText(ch, cx, y); });
+    // 낱말 하나. 한·일·중은 두 글자를 세로로 크게, 로마자는 가로 한 줄(세로로 쌓은 'CLEAR'는 체험단 5명 모두 읽기 느리다고 했고, 3명은 세로 글씨에서 행운 물건 느낌을 받음. 2026-12-13)
+    if (cjk) { g.font = `160px ${KR}`; [...word].forEach((ch, k) => { const y = Y0 + 600 + k * 172; g.fillStyle = P.sh; g.fillText(ch, cx + 8, y + 8); g.fillStyle = P.hi; g.fillText(ch, cx, y); }); }
+    else { g.font = `88px ${PX}`; const y = Y0 + 672; g.fillStyle = P.sh; g.fillText(word, cx + 8, y + 8); g.fillStyle = P.hi; g.fillText(word, cx, y); }
     // 대표 한마디: 사용자의 실제 숫자 그대로. 문장마다 한 줄, 실제 숫자만 색을 달리해 옆 글자와 붙어 보이지 않게(한국어 '7이'가 '70'처럼 읽혔음)
     const head = r.before && r.after ? numLine(r.before, r.after) : r.after ? tr('r_only', { a: r.after }) : tr('r_none');
     const lines = head.split(/(?<=[.。])\s*/).filter(Boolean).map(t => t.split(/(\d+)/).filter(Boolean));
@@ -1724,7 +1723,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const wOf = seg => seg.reduce((a, t, k) => a + g.measureText(t).width + (k ? gap(seg[k - 1], t) : 0), 0);
     let fs = 80; g.font = `${fs}px ${KR}`;
     while (fs > 40 && Math.max(...lines.map(wOf)) > PW - 112) { fs -= 4; g.font = `${fs}px ${KR}`; }
-    let y = Y0 + (cardKind(r) ? 892 : 920);
+    let y = Y0 + (cjk ? (cardKind(r) ? 892 : 920) : (cardKind(r) ? 850 : 896));
     g.textAlign = 'left';
     lines.forEach((seg, n) => {
       const last = n === lines.length - 1; let x = cx - wOf(seg) / 2;
@@ -1743,7 +1742,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     }
     // 맨 아래: 카드 번호, 날짜, 앱 이름
     const d = new Date(r.at), p2 = n => String(n).padStart(2, '0');
-    g.font = `24px ${PX}`; g.fillStyle = P.ink; g.fillText(`${cardNo(i)}  ${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`, cx, Y0 + PH - 172);
+    g.font = `28px ${PX}`; g.fillStyle = P.ink; g.fillText(`${cardNo(i)}  ${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`, cx, Y0 + PH - 172);
     g.font = `36px ${PX}`; g.fillStyle = P.edge ? P.hi : P.ink; g.fillText('BREAKFREE', cx, Y0 + PH - 112);
     g.font = `30px ${PX}`; g.fillStyle = v['--muted']; g.fillText('@playbreakfree', cx, Y0 + PH + 56);
     g.fillStyle = 'rgba(0,0,0,.16)'; for (let yy = 0; yy < CH; yy += 6) g.fillRect(0, yy, CW, 2); // 주사선
@@ -1755,7 +1754,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (pick && SEAL_COL.some(c => c.k === pick)) { sealCol = pick; try { localStorage.setItem('bf-seal', pick); } catch (e) {} }
     try { sealCv = sealCard(i); } catch (e) { sealCv = null; } if (!sealCv) return;
     openModal(`<h2 id="mTitle" class="howh"><small>MY CARD ${cardNo(i)}</small></h2><div class="sealpv" id="sealPv"></div>
-      <div class="sealcols" role="group" aria-label="${esc((THEME_STR[LANG] || THEME_STR.en).label)}">${SEAL_COL.map((c, k) => `<button class="sealc${c.k === sealCol ? ' on' : ''}" data-act="sealPick" data-i="${i}" data-k="${c.k}" aria-label="${k + 1}/${SEAL_COL.length}" aria-pressed="${c.k === sealCol}" style="background:${c.bg};border-color:${c.edge || c.hi}"></button>`).join('')}</div>
+      <div class="sealcols" role="group" aria-label="${esc((THEME_STR[LANG] || THEME_STR.en).label)}"><span class="seallb" aria-hidden="true">${esc((THEME_STR[LANG] || THEME_STR.en).label)}</span>${SEAL_COL.map((c, k) => `<button class="sealc${c.k === sealCol ? ' on' : ''}" data-act="sealPick" data-i="${i}" data-k="${c.k}" aria-label="${k + 1}/${SEAL_COL.length}" aria-pressed="${c.k === sealCol}" style="background:${c.bg};border-color:${c.edge || c.hi}${c.line ? `;box-shadow:inset 0 0 0 3px ${c.bg},inset 0 0 0 6px ${c.line}` : ''}"></button>`).join('')}</div>
       <div class="row"><button class="primary" data-act="sealShare" data-autofocus>${tr('share')}</button><button class="link" data-act="card" data-i="${i}">${tr('close')}</button></div>`, pick ? `.sealc.on` : '');
     sealCv.setAttribute('role', 'img'); sealCv.setAttribute('aria-label', (r => r.before && r.after ? numLine(r.before, r.after) : r.after ? tr('r_only', { a: r.after }) : tr('r_none'))(data.broken[i]));
     $('sealPv').appendChild(sealCv);
