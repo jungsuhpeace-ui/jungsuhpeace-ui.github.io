@@ -365,8 +365,8 @@
   .nx svg, .nx .xq { flex: none; width: 28px; height: 28px; }
   .nx .xq { font-family: var(--pixel); font-size: 12px; line-height: 28px; text-align: center; color: var(--grn); text-shadow: 0 0 8px color-mix(in srgb, var(--grn) 60%, transparent); }
   .nx .pips { display: flex; gap: 4px; margin-top: 5px; }
-  .nx .pips i { width: 7px; height: 7px; background: var(--faint); }
-  .nx .pips i.on { background: var(--yel); box-shadow: 0 0 6px color-mix(in srgb, var(--yel) 60%, transparent); }
+  .nx .pips i { width: 7px; height: 7px; box-sizing: border-box; border: 1px solid var(--muted); } /* 빈 칸은 속 빈 네모(--faint 채움은 대비 2:1 안팎이라 안 보였음, 2026-12-13 계획표 F12). 찬 칸과는 색만이 아니라 속이 찼는지로 구분 */
+  .nx .pips i.on { border: 0; background: var(--yel); box-shadow: 0 0 6px color-mix(in srgb, var(--yel) 60%, transparent); }
   .nxh { font-family: var(--pixel); font-size: 10px; letter-spacing: .12em; color: var(--mag); margin-top: 4px; }
   #mid.tightr { gap: 8px; }
   /* 내 하늘 크게 보기 (LAB) */
@@ -585,7 +585,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     'id': {"label": "Warna", "sunrise": "Fajar", "neon": "Neon", "candy": "Pop Candy", "coral": "Koral Mint", "phosphor": "Monitor Hijau", "amber": "Monitor Amber", "grape": "Soda Anggur", "mix": "Acak", "mixSub": "Warna baru tiap kubus", "mixNow": "Sekarang: {c}"},
   };
   const trTheme = k => (THEME_STR[LANG] || THEME_STR.en)[k];
-  // ---------- 섞기 (2026-12-11 정우형: 서포터 꾸미기. 판마다 가진 색 중 방금과 다른 하나가 무작위로. 기본값은 선라이즈 그대로) ----------
+  // ---------- 섞기 (2026-12-11 결정: 서포터 꾸미기. 판마다 가진 색 중 방금과 다른 하나가 무작위로. 기본값은 선라이즈 그대로) ----------
   // 다른 유료 꾸미기와 같은 규칙: 가진 사람(canMix)에게만 MENU에 보이고, 서포터 창 목록에 적는다. 결제가 없는 곳(웹 등)에서는 보이지 않는다.
   // bf-theme 값이 'mix'면 켜진 것. 지금 색은 bf-mixcur에 둔다(판 도중에 앱을 닫았다 열어도 같은 색).
   // 한 판이 끝나면 bf-mixcur 앞에 '!'를 붙여 두고, 처음 화면·큐브 화면으로 갈 때(그 전에 앱을 닫았으면 다음에 열 때) 색을 바꾼다.
