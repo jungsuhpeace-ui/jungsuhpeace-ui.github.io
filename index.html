@@ -269,7 +269,8 @@
   #panel .sns { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.6; }
   #panel .sns span { display: block; line-height: 1.4; }
   #panel .sns a { display: inline-block; color: var(--muted); text-decoration: underline; margin-right: 12px; padding: 12px 0; }
-  #panel .langLbl { margin-top: 2px; line-height: 1.5; }
+  #panel .langLbl { margin-top: 2px; }
+  #langs button { min-height: 44px; }
   #panel .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #panel .themes button { margin-top: 0; display: flex; align-items: center; gap: 6px; padding: 6px; text-align: left; line-height: 1.3; }
   #panel .themes button[aria-pressed="true"] { border-color: var(--yel); color: var(--yel); }
@@ -417,9 +418,9 @@
 <div id="modal" hidden></div>
 <input type="file" id="bkFile" accept=".txt,.json,text/plain,application/json" hidden>
 <div id="panel" role="group" aria-label="MENU" tabindex="-1" hidden>
-  <!-- 언어는 맨 위에, 이름은 다섯 언어로 함께 (말을 못 읽어도 찾을 수 있게. 11-25) -->
-  <label for="langSel" class="langLbl">언어 · Language · 言語 · 语言 · 語言</label>
-  <select id="langSel"></select>
+  <!-- 언어는 맨 위에. 제목은 모든 언어에서 'Languages' 한 단어(말을 못 읽어도 찾을 수 있게), 고르기는 색 버튼과 같은 네모 버튼(폰 기본 선택 창이 앱과 안 어울림. 12-21) -->
+  <label id="langLbl" class="langLbl">Languages</label>
+  <div class="themes" id="langs" role="group" aria-labelledby="langLbl"></div>
   <label id="themeLbl"></label>
   <div class="themes" id="themes" role="group"></div>
   <label id="fxLbl" hidden></label>
@@ -517,18 +518,20 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     $('privacyLink').href = 'privacy/' + PRIV + '.html';
     $('fbLink').href = 'privacy/' + PRIV + '.html#contact';
   }
-  const langSel = $('langSel');
-  // 메뉴의 '언어' 제목도 켜진 언어만 (중국어를 숨긴 동안 중국어 글자가 보이지 않게)
-  function langLabel() { const LBL = { ko: '언어', en: 'Language', ja: '言語', 'zh-Hans': '语言', 'zh-Hant': '語言', es: 'Idioma', 'pt-BR': 'Idioma', de: 'Sprache', fr: 'Langue', id: 'Bahasa' }; const el = document.querySelector('.langLbl'); if (el) el.textContent = [...new Set([LBL[LANG], 'Language', '언어', '言語', '語言'])].filter(Boolean).slice(0, 4).join(' · '); } // 언어가 아홉이라 지금 언어를 맨 앞에 두고 넷만 보여 준다
+  // 언어 버튼: 켜진 언어만(LANG_ON), 이름은 그 언어 글꼴로(lang 속성). 고른 것은 다른 칸처럼 노란 테두리 ( 12-21 A안)
+  function langLabel() {
+    $('langs').innerHTML = Object.entries(LANGS).filter(([k]) => LANG_ON.includes(k)).map(([k, name]) =>
+      `<button type="button" data-lang="${k}" lang="${k}" aria-pressed="${k === LANG}"><span>${esc(name)}</span></button>`).join('');
+  }
   langLabel();
-  langSel.innerHTML = Object.entries(LANGS).filter(([k]) => LANG_ON.includes(k)).map(([k, name]) => `<option value="${k}" lang="${k}">${name}</option>`).join('');
-  langSel.value = LANG;
-  langSel.onchange = () => {
-    if (!STR[langSel.value]) return;
-    LANG = langSel.value;
+  $('langs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-lang]');
+    if (!b || !STR[b.dataset.lang] || b.dataset.lang === LANG) return;
+    LANG = b.dataset.lang;
     try { localStorage.setItem('bf-lang', LANG); } catch (e) {}
     applyStatic(); renderThemes(); renderFx(); renderSup(); supRedraw(); render();
-  };
+    const nb = $('langs').querySelector(`[data-lang="${LANG}"]`); if (nb) nb.focus(); // 버튼을 다시 그려도 초점은 고른 언어에
+  });
   applyStatic();
 
   // ---------- 색 테마 (2026-11-25 4개 다 넣고 MENU에서 고르기, 기본은 선라이즈) ----------
