@@ -1273,7 +1273,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     // 시작 화면에 '내 것' 줄이 붙어 아래 글이 올라오면: 블록을 그 위로 올린다 (블록 아랫면 ≈ 중심 + 1.25×크기)
     if (state === 'title' && botCeil) { const sz = cubeSize(); c = Math.min(c, (botCeil - 10 - 1.25 * sz * s) / H); }
     // 말풍선이 있는 홈·장전 화면: 큐브(걱정 고리 포함) 윗면이 말풍선 꼬리 아래에 오도록 조금 내린다 (최대 화면 높이의 8%)
-    if (state === 'title' && sayFloor && botCeil) { const sz = cubeSize(), room = botCeil - 10 - (sayFloor + 14), head = propHead(0); s = Math.max(0.6, Math.min(s, room / ((2.4 + head) * sz))); c = (sayFloor + 14 + room / 2 + (0.1 + head / 2) * sz * s) / H; }
+    if (state === 'title' && sayFloor && botCeil) { const sz = cubeSize(), room = botCeil - 10 - (sayFloor + 14), head = propHead(0); s = Math.max(0.5, Math.min(s, room / ((2.4 + head) * sz))); c = (sayFloor + 14 + room / 2 + (0.1 + head / 2) * sz * s) / H; }
     if ((state === 'home' || ((state === 'armed' || state === 'frozen') && H >= 540)) && sayFloor) { // 아주 작은 화면의 장전 화면은 내리지 않는다(아래 안내 글과 겹침)
       const it = data.items[cur], bf = it && it.before || 0, rg = bf >= 9 ? 3 : bf >= 6 ? 2 : bf >= 3 ? 1 : 0;
       const head = propHead(state !== 'home'); // 머리 위 소품(장전 화면에서는 떠오른 꼴)이 말풍선에 가리지 않게. 큰 화면에서만 조금 더 내린다
@@ -1292,12 +1292,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       if (g) { g.style.display = ''; const ceil = $('bottom').getBoundingClientRect().top, floor = sayFloor ? sayFloor + 14 : $('top').getBoundingClientRect().bottom + 10;
         if (ceil - 10 - floor < (2.4 + (sayFloor ? propHead(0) : 0)) * cubeSize() * 0.85) g.style.display = 'none'; botCeil = $('bottom').getBoundingClientRect().top; }
     }
-    if (state === 'title' && !sayFloor) {
-      // 로고와 아래 글 사이에 큐브가 들어갈 자리(0.7배 크기)가 없으면 덜 중요한 줄부터 감춘다: 지난 기록 한 줄, 그다음 '오늘 하나 부쉈음' 줄. 누르는 줄(카드·내 숫자)과 대표 한마디는 남긴다
-      const Q = ['.sub.memo', 'div.sub.mine'], bt = $('bottom'), need = 2.4 * cubeSize() * 0.7 + 16;
+    if (state === 'title') {
+      // 로고(말풍선이 있으면 말풍선)와 아래 글 사이에 큐브가 들어갈 자리(0.7배 크기)가 없으면 덜 중요한 줄부터 감춘다: 지난 기록 한 줄, 그다음 '오늘 하나 부쉈음' 줄. 누르는 줄(카드·내 숫자)과 대표 한마디는 남긴다
+      const Q = ['.sub.memo', 'div.sub.mine'], bt = $('bottom'), need = sayFloor ? (2.4 + propHead(0)) * cubeSize() * 0.7 + 24 : 2.4 * cubeSize() * 0.7 + 16; // 말풍선이 있으면 꼬리(14)와 머리 위 소품 자리까지. 전에는 말풍선이 있을 때 줄을 안 감춰서 작은 화면에서 큐브가 대표 한마디를 덮었다(2026-12-24, 9개 언어 모두)
       for (const x of bt.querySelectorAll(Q.join())) x.style.display = ''; // 글꼴이 늦게 실리거나 화면이 돌아가 다시 잴 때는 감춘 줄을 되살린 뒤 잰다
-      logoFloor = $('top').getBoundingClientRect().bottom; botCeil = bt.getBoundingClientRect().top;
-      for (const q of Q) { if (botCeil - logoFloor >= need) break; const x = bt.querySelector(q); if (x) { x.style.display = 'none'; botCeil = bt.getBoundingClientRect().top; } }
+      const floor = sayFloor || (logoFloor = $('top').getBoundingClientRect().bottom); botCeil = bt.getBoundingClientRect().top;
+      for (const q of Q) { if (botCeil - floor >= need) break; const x = bt.querySelector(q); if (x) { x.style.display = 'none'; botCeil = bt.getBoundingClientRect().top; } }
     }
     const midEl = $('mid'); midEl.style.top = ''; if (state !== 'result') midEl.classList.remove('tightr');
     if (state === 'result' && first) {
