@@ -746,7 +746,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   try { localStorage.removeItem('bf-pay'); } catch (e) {}
   // PLAY_LIVE: 구글 Play에 앱이 공개된 날 켠다(2026-12-14, 그 전에는 꺼 둠). 켜면 안드로이드 브라우저로 들어온 사람에게 'Google Play에 앱 있음' 한 줄이 보인다(아래 '웹으로 온 안드로이드 사용자에게 앱 알리기').
   // 켜는 법: PLAY_LIVE=1 bash tools/build-web.sh (공개 사이트는 LAB=1과 함께). 미리 보기: 주소 끝에 ?playlive=1
-  const PLAY_LIVE = false || /[?&]playlive=1(&|$)/.test(location.search);
+  const PLAY_LIVE = true || /[?&]playlive=1(&|$)/.test(location.search);
   if (LAB && PLAY_PAY && BILL_URL && !window.BFPay && 'getDigitalGoodsService' in window) {
     const SKU = 'supporter_pack', METHOD = 'https://play.google.com/billing';
     let svcP = null;
