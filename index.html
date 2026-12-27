@@ -537,7 +537,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     $('gear').setAttribute('aria-label', 'MENU: ' + tr('aria_menu').split(/[:：]\s*/).pop());
     countLabel();
     $('skyBtn').setAttribute('aria-label', tr(LAB ? 'aria_mysky' : 'aria_sky'));
-    const PRIV = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant'].includes(LANG) ? LANG : 'en'; // 새 다섯 언어는 방침을 옮기지 않고 영어 페이지로 잇는다 (2026-12-13)
+    const PRIV = LANG; // 방침 페이지는 STR의 10개 언어 모두 있음 (tools/make_privacy.py, 2026-12-28)
     $('privacyLink').href = 'privacy/' + PRIV + '.html';
     $('fbLink').href = 'privacy/' + PRIV + '.html#contact';
   }

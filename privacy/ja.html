@@ -5,44 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Breakfree プライバシーポリシー</title>
 <style>
+  @font-face { font-family: "Galmuri11"; src: url("../fonts/Galmuri11.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Press Start 2P"; src: url("../fonts/PressStart2P-latin.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Fusion Pixel TC"; src: url("../fonts/fusion-pixel-12px-proportional-zh_hant.woff2") format("woff2"); font-display: swap; }
   :root { color-scheme: dark; }
-  body { margin: 0; background: #07040c; color: #f2f2ff; font: 16px/1.7 system-ui, sans-serif; }
+  body { margin: 0; background: #07040c; color: #f2f2ff; font: 16px/1.75 "Galmuri11", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; -webkit-font-smoothing: none; overflow-wrap: anywhere; }
+  :lang(ko) body { word-break: keep-all; }
+  :lang(zh-Hans) body { font-family: "Fusion Pixel SC", "Galmuri11", sans-serif; }
+  :lang(zh-Hant) body { font-family: "Fusion Pixel TC", "Galmuri11", sans-serif; }
   main { max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { color: #ffe03a; font-size: 22px; }
-  h2 { color: #ff9a1f; font-size: 17px; margin-top: 28px; }
-  a { color: #ff9ac7; word-break: break-all; }
-  nav { font-size: 14px; color: #c79bb0; }
+  h1 { color: #ffe03a; font-size: 22px; line-height: 1.5; margin: 28px 0 4px; }
+  h1 span { display: block; font: 20px/1.6 "Press Start 2P", monospace; }
+  h2 { color: #ff9a1f; font-size: 18px; line-height: 1.5; margin: 32px 0 6px; }
+  p { margin: 0 0 8px; text-wrap: pretty; }
+  a { color: #ff9ac7; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 14px; }
+  nav a { padding: 6px 0; }
   nav a[aria-current] { color: #ffe03a; text-decoration: none; }
   .date { color: #c79bb0; font-size: 14px; }
+  .sum { border: 2px solid #ff4f9a; background: #140a1c; padding: 14px 16px; margin: 20px 0 0; }
+  .sum h2 { margin-top: 0; }
+  .sum p:last-child { margin: 0; }
+  .end { margin-top: 32px; }
+  /* 한자는 획이 많아 도트 볼드가 뭉개진다(2026-12-28 확인): 일본어·중국어는 볼드 대신 노란색 */
+  :lang(ja) :is(b, h1, h2), :lang(zh) :is(b, h1, h2) { font-weight: 400; }
+  :lang(ja) b, :lang(zh) b { color: #ffe03a; }
+  :lang(ja) body { line-break: strict; }
 </style>
 </head>
 <body>
 <main>
-<nav><a href="ko.html">한국어</a> · <a href="en.html">English</a> · <a href="ja.html" aria-current="page">日本語</a> · <a href="zh-Hant.html">繁體中文</a></nav>
-<h1>Breakfree プライバシーポリシー</h1>
-<p class="date">施行日: 2026-12-27</p>
+<nav>
+<a href="ko.html" lang="ko">한국어</a>
+<a href="en.html" lang="en">English</a>
+<a href="ja.html" lang="ja" aria-current="page">日本語</a>
+<a href="zh-Hant.html" lang="zh-Hant">繁體中文</a>
+<a href="es.html" lang="es">Español</a>
+<a href="pt-BR.html" lang="pt-BR">Português</a>
+<a href="de.html" lang="de">Deutsch</a>
+<a href="fr.html" lang="fr">Français</a>
+<a href="id.html" lang="id">Indonesia</a>
+</nav>
+<h1><span>BREAKFREE</span>プライバシーポリシー</h1>
+<p class="date">施行日: 2026-12-28</p>
+<div class="sum">
 <h2>ひとことで</h2>
-<p>Breakfreeには会員登録がなく、書いた内容や記録を開発者に送ることはありません。すべての記録はこの端末の中だけに保存されます。</p>
-<h2>収集する情報</h2>
-<p>開発者が収集して保存する個人情報はありません。例外は一つです。Androidでサポーターの購入を確認するとき、商品名と購入確認番号(購入トークン)だけを確認サーバーに送り、保存しません(下の「サポーターの購入」)。アプリ内では広告、分析ツール、位置情報、連絡先、カメラ、マイクは使いません。</p>
-<h2>端末に保存されるもの</h2>
-<p>書いたタスク、予想・実際のスコア、壊した記録、設定（言語・カラーテーマ・音・バイブ）は端末のアプリ用保存領域にだけ保存されます。開発者はこれらを見ることができません。アプリ内で消す、アプリのデータを消す、またはアプリを削除すると一緒に消えます。</p>
-<h2>書き出しとシェア</h2>
-<p>アプリ内で書き出しや画像シェアをご自身で押すと、記録ファイルまたは画像が作られ、ご自身が選んだアプリや保存先にだけ送られます。押さないかぎり作られず、開発者には送られません。記録ファイルには書いた内容が含まれますので、送り先にご注意ください。</p>
-<h2>重い言葉の案内</h2>
-<p>とても重い言葉が書かれたときだけ、短い案内が出ます。この確認は端末の中だけで行われ、書いた言葉はどこにも送られません。</p>
-<h2>サポーターの購入</h2>
-<p>サポーターを買うと、支払いはGoogle PlayまたはApp Storeが処理し、開発者は名前やカード情報を受け取りません。Androidでは購入を確認するため、商品名と購入確認番号(購入トークン)だけを開発者の確認サーバー(Cloudflare)に送り、サーバーはGoogleに確認したあと保存しません。書いた内容や記録は送りません。この際、Cloudflareがサーバー運用のためにIPアドレスを処理することがあります。購入履歴はGoogle・Appleのアカウントに残り、各社のプライバシーポリシーに従います。</p>
-<h2>アプリのファイルを届けるサーバー</h2>
-<p>アプリの画面ファイルはGitHub Pagesから届きます。GitHubはセキュリティのため訪問者のIPアドレスを記録します。詳しくはGitHubのプライバシーステートメントをご覧ください: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement</a></p>
-<h2>シェアリンク</h2>
-<p>シェアリンク(playbreakfree.pages.dev)が開かれると、開かれた回数だけを日付と言語ごとに数えて残します。誰が開いたかは保存せず、Cookieも使いません。この際、Cloudflareがサーバー運用のためにIPアドレスを処理することがあります。</p>
-<h2>子ども</h2>
-<p>Breakfreeは子ども向けに作られたアプリではありません。</p>
-<h2>変更</h2>
-<p>このポリシーを変更する場合は、新しい施行日とともにこのページに掲載します。</p>
-<h2 id="contact">お問い合わせ</h2>
+<p>登録なし。広告なし。</p>
+<p>書いたことも壊した記録も、<b>この端末の中だけ</b>にある。</p>
+<p>こっちには送られない。こっちからは見えない。</p>
+</div>
+<h2 id="contact">言いたいことがあったら</h2>
+<p>アプリの感想も、プライバシーの質問も、ここに送って。</p>
 <p><a href="mailto:jungsuhpeace@gmail.com">jungsuhpeace@gmail.com</a></p>
+<h2>集める情報</h2>
+<p>こっちで集めて保管する個人情報はない。例外で外に送るのは一つだけ。Androidでサポーターの購入を確認するとき、<b>商品名と購入確認番号(購入トークン)だけ</b>を確認サーバーに送り、保存はしない。くわしくは下の「サポーターの購入」に書いた。</p>
+<p>アプリの中では、広告、分析ツール、位置情報、連絡先、カメラ、マイクは使わない。</p>
+<h2>端末に保存されるもの</h2>
+<p>書いたこと、予想と実際の点数、壊した記録、設定(言語・色テーマ・音・振動)は、<b>端末のアプリ用の保存領域だけ</b>に保存される。こっちからは見られない。</p>
+<p>アプリのMENUや記録画面で消せる。アプリを削除したり、アプリのデータを消したりしても一緒に消える。</p>
+<h2>書き出しとシェア</h2>
+<p>記録画面の書き出しや画像シェアを自分で押すと、記録ファイルや画像が作られる。行き先は<b>自分で選んだアプリか保存先だけ</b>。押さなければ作られないし、こっちには来ない。</p>
+<p>記録ファイルには書いたことが入っている。送り先をよく確かめて。</p>
+<h2>重い言葉の案内</h2>
+<p>とても重い言葉が書かれると、短い案内が出る。この確認は<b>端末の中だけ</b>でする。書いた言葉はどこにも送らない。</p>
+<h2>サポーターの購入</h2>
+<p>支払いはGoogle PlayかApp Storeが処理する。こっちは名前もカード情報も受け取らない。</p>
+<p>Androidでは購入を確認するために、<b>商品名と購入確認番号(購入トークン)だけ</b>をこっちの確認サーバー(Cloudflare)に送る。サーバーはGoogleに確認したあと、保存しない。書いたことや記録は送らない。このとき、Cloudflareがサーバー運用のためにIPアドレスを処理することがある。</p>
+<p>購入履歴はGoogle・Appleのアカウントに残り、各社のプライバシーポリシーに従う。</p>
+<h2>アプリのファイルを届けるサーバー</h2>
+<p>アプリの画面ファイルはGitHub Pagesから届く。<b>GitHubはセキュリティのため、訪問者のIPアドレスを記録する。</b>くわしくは<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHubのプライバシーステートメント</a>にある。</p>
+<h2>シェアリンク</h2>
+<p>シェアリンク(playbreakfree.pages.dev)が開かれると、<b>開かれた回数だけ</b>を日付と言語ごとに数えて残す。誰が開いたかは保存しないし、Cookieも使わない。このとき、Cloudflareがサーバー運用のためにIPアドレスを処理することがある。</p>
+<h2>子ども</h2>
+<p>Breakfreeは子ども向けに作ったアプリではない。</p>
+<h2>変わるとき</h2>
+<p>このポリシーが変わったら、新しい施行日と一緒にこのページにのせる。</p>
+<p class="end">メール: <a href="mailto:jungsuhpeace@gmail.com">jungsuhpeace@gmail.com</a></p>
 </main>
 </body>
 </html>
