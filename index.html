@@ -2063,7 +2063,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     }, 0);
   }
   function syncHist() { ensureHist(); dropHist(); }
-  function resultDone() { spawnT = nowS(); cur = 0; go(LAB ? 'title' : data.items.length ? 'home' : 'input'); } // 하루 한 판(LAB): 오늘 판이 끝났으니 다음 일을 묻지 않고 처음 화면으로 돌아가 닫는다
+  function resultDone() { spawnT = nowS(); cur = 0; go(LAB ? 'title' : data.items.length ? 'home' : 'input'); swapNew(); } // 하루 한 판(LAB): 오늘 판이 끝났으니 다음 일을 묻지 않고 처음 화면으로 돌아가 닫는다
   window.addEventListener('popstate', () => {
     if (/^#c=/.test(location.hash)) return; // 열린 앱에 도전장 링크가 들어온 것이지 뒤로가기가 아니다(hashchange가 받는다)
     histN = histAt();
@@ -2086,6 +2086,24 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     else if (state === 'result') resultDone();     // 결과 화면: 뒤로가기는 아래 단추와 같다
     syncHist();
   });
+
+  // ---------- 새 판으로 스스로 바뀌기 (2026-12-31) ----------
+  // 받아 둔 파일로 먼저 열기 때문에, 새 판을 낸 뒤 쓰던 사람은 옛 화면을 봤다. 뒤로가기로 끄지 않고 홈으로만 나갔다 오면 같은 창이 살아 있어 계속 옛 화면이었다(Play 앱에서 잼).
+  // 새 파일을 다 받으면(controllerchange) 처음 화면에 있고 하던 판·열린 창·메뉴가 없을 때만 다시 연다. 이미 화면을 만졌으면 보는 앞에서 바꾸지 않고, 앱을 떠나거나 돌아올 때, 결과 화면에서 처음 화면으로 넘어갈 때 바꾼다(늘 결과 화면에서 나가는 사람도 있다).
+  // 홈으로만 나갔다 오는 사람은 새 판이 있는지 묻는 일도 없으므로, 돌아올 때 한 시간에 한 번까지 묻는다. 처음 받은 사람(controller 없음)과 아이폰 앱(서비스 워커 없음)에서는 아무 일도 없다
+  let swapNew = () => {};
+  const SW = 'serviceWorker' in navigator && navigator.serviceWorker.controller ? navigator.serviceWorker : null;
+  if (SW) {
+    let fresh = false, touched = false, askT = Date.now();
+    const idle = () => (state === 'title' || state === 'home') && !data.run && !chal && !confirmDel && !supBusy && savedAs !== null && $('modal').hidden && $('panel').hidden; // savedAs가 null이면 저장이 안 되는 폰: 다시 열면 기록을 잃는다
+    swapNew = () => { if (!fresh || !idle()) return; if (histSkip || histN > histNeed()) { setTimeout(swapNew, 60); return; } fresh = false; location.reload(); }; // 뒤로가기 칸을 비우는 중이면 끝난 뒤에(둘이 겹치면 다시 열기가 취소될 수 있다)
+    for (const k of ['pointerdown', 'keydown']) window.addEventListener(k, () => { touched = true; }, { capture: true, passive: true });
+    SW.addEventListener('controllerchange', () => { fresh = true; if (!touched || document.hidden) swapNew(); });
+    document.addEventListener('visibilitychange', () => {
+      touched = false; swapNew();
+      if (!document.hidden && !fresh && Date.now() - askT > 36e5) { askT = Date.now(); SW.getRegistration().then(r => r && r.update()).catch(() => {}); }
+    });
+  }
 
   // ---------- 화면 읽기 도구 (VoiceOver·TalkBack, 계획표 F12, 2026-12-13) ----------
   // srSay: 눈에는 안 보이고 화면 읽기 도구에만 들리는 한 줄. 같은 말이 이어져도 다시 읽히게 비웠다가 넣고, 조금 뒤 지운다(지나간 말이 남아 읽히지 않게)
