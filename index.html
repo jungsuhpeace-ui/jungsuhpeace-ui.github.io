@@ -616,7 +616,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   // 사람이 적은 긴 낱말(독일어 28글자 등)이 칸보다 넓으면 글자를 줄여 한 줄에 넣는다. min까지 줄여도 안 되면 그때 가운데서 끊는다 (2026-12-31)
   function fitWords(els, min) {
-    const over = e => e.clientWidth && e.scrollWidth > e.clientWidth + 1; for (const e of els) { e.style.fontSize = ''; e.style.overflowWrap = 'normal'; }
+    const over = e => e.clientWidth && e.scrollWidth > e.clientWidth; for (const e of els) { e.style.fontSize = ''; e.style.overflowWrap = 'normal'; }
     for (const e of [...els].filter(over)) { const li = e.closest('.log li'); if (li) li.classList.add('wide'); } // 기록 줄: 숫자를 다음 줄로 내려 한 줄을 다 준다
     for (const e of [...els].filter(over)) { const f = parseFloat(getComputedStyle(e).fontSize); e.style.fontSize = Math.max(min, Math.floor(f * e.clientWidth / e.scrollWidth)) + 'px'; }
     for (const e of els) e.style.overflowWrap = '';
@@ -1677,10 +1677,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       const ORDER = ['.fs', '.tsub', '.csub', '.nxh', '.nx', '.cardsub', '.exc'];
       ORDER.forEach(s => { const e = midEl.querySelector(s); if (e) e.hidden = false; }); midEl.classList.remove('tightr');
       const over = () => midEl.getBoundingClientRect().bottom - (first.getBoundingClientRect().top - 12);
+      const barY = 56 + (parseFloat(getComputedStyle(document.querySelector('.bar')).paddingTop) || 8); // 맨 위 줄 아래 끝. 시계 줄이 화면 안에 있는 폰(아이폰)은 그만큼 더 내려온다: 전에는 64로 고정이라 'STAGE'가 CLEAR와 겹쳤다 (2026-12-31)
       const ag = $('bottom').querySelector('.appget'); if (ag) ag.style.display = ''; // 웹의 '앱 있음' 줄은 자리가 모자라면 가장 먼저 빠진다
       let o = over();
-      if (ag && o > Math.max(0, midEl.getBoundingClientRect().top - 64)) { ag.style.display = 'none'; o = over(); }
-      if (o > 0) { const mt = midEl.getBoundingClientRect().top; midEl.style.top = (mt - Math.min(o, Math.max(0, mt - 64))) + 'px'; o = over(); }
+      if (ag && o > Math.max(0, midEl.getBoundingClientRect().top - barY)) { ag.style.display = 'none'; o = over(); }
+      if (o > 0) { const mt = midEl.getBoundingClientRect().top; midEl.style.top = (mt - Math.min(o, Math.max(0, mt - barY))) + 'px'; o = over(); }
       const drop = s => { const e = midEl.querySelector(s); if (o > 0 && e) { e.hidden = true; o = over(); } };
       drop('.fs'); drop('.tsub'); drop('.csub');
       if (o > 0) { midEl.classList.add('tightr'); o = over(); }
@@ -1725,7 +1726,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   // 키보드가 올라오면 실제로 보이는 높이가 줄어든다 (브라우저마다 방식이 달라 visualViewport로 잰다)
   function fitViewport() {
-    const vv = window.visualViewport, h = vv ? vv.height : window.innerHeight;
+    const ae = document.activeElement, typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'), vv = window.visualViewport;
+    // 글을 적는 중이 아닌데 크게 줄었으면 우리 자판이 아니다. 아이폰은 애플 계정 창('구매 복원')의 자판에도 이 높이를 줄이고, 창이 닫힌 뒤에도 안 돌려놓을 때가 있어 화면이 위로 좁게 굳었다 (2026-12-31)
+    const h = vv && (typing || vv.height > window.innerHeight - 120) ? vv.height : window.innerHeight;
     document.documentElement.style.setProperty('--vvh', h + 'px');
     // 키보드가 올라왔는지: 보이는 높이가 낮거나, 이 화면에서 본 가장 큰 높이보다 120px 넘게 줄었을 때 (키 큰 폰도 잡는다)
     if (window.innerWidth !== fitViewport.w) { fitViewport.w = window.innerWidth; fitViewport.max = 0; } // 화면을 돌리면 다시 잰다
@@ -1734,12 +1737,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     // 폰을 눕혔을 때: 화면이 낮아 글과 블록이 겹치므로 세로로 돌려 달라는 한 줄만 보인다 (앱은 세로 고정, 브라우저와 옛 버전 앱용).
     // 키보드가 올라와 낮아진 것과 헷갈리지 않게 기기 방향(screen.orientation)으로 본다. 컴퓨터(터치 없음·큰 화면)는 그대로.
     const so = screen.orientation && screen.orientation.type || '';
-    const ae = document.activeElement, typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'); // 글을 적는 중에는 절대 가리지 않는다
-    const land = so.indexOf('landscape') === 0 && screen.width > screen.height && window.innerHeight < 500 && navigator.maxTouchPoints > 0 && !typing;
+    const land = so.indexOf('landscape') === 0 && screen.width > screen.height && window.innerHeight < 500 && navigator.maxTouchPoints > 0 && !typing; // 글을 적는 중에는 절대 가리지 않는다
     document.documentElement.classList.toggle('land', land);
     if (land) $('rot').textContent = tr('rotate');
+    if ($('toast').classList.contains('on')) underToast(); // 자판이 오르내리면 알림 띠에 걸리는 줄이 달라진다
   }
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewport);
+  for (const ev of ['focusin', 'focusout']) document.addEventListener(ev, e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName || '')) setTimeout(fitViewport, 400); }); // 높이가 굳은 채였으면 자판이 떠도 '줄었다'는 소식이 안 온다. 칸에 들어가고 나올 때 한 번 더 잰다
   window.addEventListener('resize', () => { fitViewport(); try { fitLabel(); } catch (e) {} });
   fitViewport();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { fitLabel(); } catch (e) {} });
@@ -1758,6 +1762,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       if (AC.state === 'suspended') AC.resume();
       bgmSync();
     } catch (e) { AC = null; }
+  }
+  // 소리 장치를 켜는 동안 앱이 통째로 멈춘다(PC 0.3초, 점검용 맥의 아이폰 시뮬레이터 9초). 그래서 앱을 열고 처음 누른 단추만 늦게 먹었다. 화면을 먼저 바꾸고, 그려진 뒤에 켠다 (2026-12-31)
+  let acWait = null; // 켜지기를 기다리는 소리
+  function soonAudio() {
+    if (AC) { ensureAudio(); return; }
+    if (acWait) return; acWait = [];
+    requestAnimationFrame(() => setTimeout(() => { const w = acWait; acWait = null; ensureAudio(); w.forEach(f => f()); }, 60)); // 60: 바뀐 화면이 폰에 실제로 뜰 틈
   }
   // ---------- JUKEBOX (2026-11-30): 배경음. 기본은 꺼짐. 고른 곡만 그때 받아서 앱 파일과 따로 캐시한다 ----------
   // 일곱 곡 모두 처음부터 열려 있다( "왜 3개야? 더 많잖아"). at을 0보다 크게 두면 그 개수를 부순 뒤에 열린다. 타이머 동안은 끄고, 부술 때는 줄인다.
@@ -1811,7 +1822,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const b = e.target.closest('button[data-bgm]'); if (!b) return;
     bgmKey = b.dataset.bgm;
     try { localStorage.setItem('bf-bgm', bgmKey); } catch (err) {}
-    ensureAudio(); bgmSync(); renderJuke();
+    renderJuke(); soonAudio(); // 곡은 소리 장치가 켜지면 ensureAudio가 맞춘다
   });
   function env(g, t0, atk, peak, dec) {
     g.gain.setValueAtTime(0.0001, t0);
@@ -1887,7 +1898,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     gn.gain.setValueAtTime(g, t + d - 0.01); gn.gain.linearRampToValueAtTime(0.0001, t + d);
     o.connect(gn); out(gn); o.start(t); o.stop(t + d + 0.02);
   }
-  const arp = (notes, step, g) => { if (!AC) return; const t = AC.currentTime; notes.forEach((f, i) => { if (f > 1) chip(t + i * step, f, step, g); }); }; // 0 = 쉼표
+  const arp = (notes, step, g) => { if (!AC) { if (acWait) acWait.push(() => arp(notes, step, g)); return; } const t = AC.currentTime; notes.forEach((f, i) => { if (f > 1) chip(t + i * step, f, step, g); }); }; // 0 = 쉼표
   function sndCoin() { arp([988, 1319], 0.07, 0.07); }
   function sndArm() { arp([523, 784], 0.06, 0.07); }
   function sndDing() { arp([784, 0, 784, 1047], 0.09, 0.06); }
@@ -3323,7 +3334,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 알림 띠에 걸린 줄(로고, 말풍선, 시계…)은 반쯤 잘려 보이지 않게 띠가 떠 있는 동안 통째로 감춘다. 자리는 그대로라 큐브가 움직이지 않는다
   function underToast() {
     const t = $('toast'), b = t.classList.contains('on') ? t.getBoundingClientRect().bottom + 3 : 0;
-    for (const x of [...$('top').children, ...$('mid').children]) { const r = x.getBoundingClientRect(); x.style.visibility = b && r.height && r.top < b ? 'hidden' : ''; }
+    const cut = x => { const r = x.getBoundingClientRect(); x.style.visibility = b && r.height && r.top < b ? 'hidden' : ''; };
+    for (const x of [...$('top').children, ...$('mid').children]) if (x.id !== 'inForm') cut(x);
+    if ($('inForm')) for (const x of $('inForm').children) if (!x.matches('input, .primary')) cut(x); // 적기 화면은 묶음 하나라 통째로 감추면 적던 칸까지 사라졌다. 걸린 줄(질문)만 감춘다 (2026-12-31)
+    for (const x of $('modal').querySelectorAll('.card > h2, .thead > *')) { const s = x.querySelector('small'); x.style.visibility = ''; if (s && b && b < s.getBoundingClientRect().bottom + 6) cut(s); else { if (s) s.style.visibility = ''; cut(x); } } // 아이폰은 시계 줄만큼 띠가 내려와 창 제목 줄에 걸린다
   }
 
   function addItem(text, done) {
@@ -3650,7 +3664,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 버튼 처리
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
-    ensureAudio();
+    soonAudio();
     const a = b.dataset.act;
     switch (a) {
       case 'start': startGame(); break;
@@ -3922,7 +3936,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   // 한 번에 손가락 하나만 따라간다 (두 번째 손가락은 무시)
   cv.addEventListener('pointerdown', e => {
-    ensureAudio(); $('panel').hidden = true;
+    soonAudio(); $('panel').hidden = true;
     if (down && down.id !== e.pointerId) return;
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     const p = pt(e), now = nowS();
