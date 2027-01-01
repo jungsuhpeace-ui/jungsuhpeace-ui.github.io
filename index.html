@@ -252,7 +252,10 @@
   /* 알림 띠: 어느 화면에서나 상자에 담아 맨 위 MENU 줄 자리에 띄운다. 두 줄까지는 그 줄과 STAGE 줄만 덮는다 (2026-12-31, 전에는 92px 자리라 말풍선·로고·결과 숫자를 가리고 장전·타이머·하늘 화면에서는 글자끼리 겹쳤다). 그래도 반쯤 걸리는 줄은 underToast가 감춘다 */
   #toast { position: fixed; left: 8px; right: 8px; top: calc(4px + env(safe-area-inset-top, 0px)); z-index: 12; text-align: center; background: var(--bg); border: 2px solid var(--yel); padding: 10px 6px;
     font-size: 16px; line-height: 24px; color: var(--yel); opacity: 0; pointer-events: none; text-shadow: 0 0 10px color-mix(in srgb, var(--yel) 50%, transparent); }
-  #toast.on { opacity: 1; pointer-events: auto; cursor: pointer; }
+  #toast.on { opacity: 1; }
+  #toast.on.act { pointer-events: auto; cursor: pointer; } /* 누르면 할 일이 있는 알림(별점)만 누름을 받는다. 다른 알림은 누름이 아래 단추로 그대로 간다 */
+  .ut { opacity: 0 !important; } /* 알림 띠에 걸린 줄: 안 보이게만 한다. visibility로 감추면 눌러도 아무 일이 없었다 (2027-01-01) */
+  html { touch-action: manipulation; } /* 화면을 줄이는 폰(360x640 등)에서 크롬이 '두 번 눌러 키우기'를 기다리느라 누름마다 0.3초 늦던 것 (2027-01-01) */
   @media (max-width: 374px), (max-height: 700px) { #toast { font-size: 14px; } }
 
   #modal { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.78); display: flex; align-items: center; justify-content: center;
@@ -1207,6 +1210,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   let supBack = null; // 확인증에서 열었으면 [몇 번째, 어디서 연 확인증인지]. 닫으면 그 확인증으로 돌아간다(산 기능을 바로 쓰게)
   function openSup(first, film) {
+    if ($('toast').classList.contains('on')) { clearTimeout(toast.h); toast.act = null; $('toast').classList.remove('on'); underToast(); } // 띠가 떠 있는 채 열면 '닫기'를 덮었다 (2027-01-01)
     const t = supT(), own = OWNED.includes('supporter'), tf = FX_STR[LANG] || FX_STR.en;
     // 산 사람에게는 '고마워'와 어디서 쓰는지를 맨 먼저 보인다(전에는 맨 아래라 작은 화면에서 안 보였다). 안 산 사람에게는 '자동 결제 없어'를 값 단추 바로 위에 늘 보인다(2026-12-30 마지막 검수)
     const rest = `${own ? `<p class="supown">${t.owned}</p><p class="sub">${t.where}${SUP_PROPS_ON ? ' ' + t.whereP : ''}</p>` : ''}<div class="suplist" role="group" aria-label="${esc(t.inside)}">${supItems()}</div>
@@ -3326,18 +3330,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const t = $('toast'), L = msg.split('\n'), put = k => { t.innerHTML = L.slice(0, k).map(x => `<div>${esc(x)}</div>`).join('\n'); }, all = ms || 2200;
     let n = L.length; put(n); while (n > 1 && t.offsetHeight > 73) put(--n);
     if (!more) srSay(msg);
-    t.classList.add('on'); underToast();
+    t.classList.add('on'); t.classList.toggle('act', !!act); underToast();
     const part = Math.round(all * n / L.length), next = n < L.length ? () => toast(L.slice(n).join('\n'), all - part, act, true) : null;
-    toast.act = next || act || null; // 알림을 누르면 할 일(남은 줄이 있으면 그것부터 보인다). 다음 알림이 뜨면 지워진다
+    toast.act = act || null; // 누르면 할 일이 있는 알림(별점)만 누름을 받는다. 남은 줄은 시간이 되면 저절로 넘어간다. 띠가 누름을 먹으면 그 밑의 '닫기'가 몇 초 죽었다 (2027-01-01)
     clearTimeout(toast.h); toast.h = setTimeout(() => { if (next) { next(); return; } t.classList.remove('on'); toast.act = null; underToast(); }, part);
   }
   // 알림 띠에 걸린 줄(로고, 말풍선, 시계…)은 반쯤 잘려 보이지 않게 띠가 떠 있는 동안 통째로 감춘다. 자리는 그대로라 큐브가 움직이지 않는다
   function underToast() {
     const t = $('toast'), b = t.classList.contains('on') ? t.getBoundingClientRect().bottom + 3 : 0;
-    const cut = x => { const r = x.getBoundingClientRect(); x.style.visibility = b && r.height && r.top < b ? 'hidden' : ''; };
+    const cut = x => { if (x.id === 'clock') { x.style.transform = ''; const d = b - 2 - x.getBoundingClientRect().top; if (b && d > 0) x.style.transform = `translateY(${d}px)`; return; } const r = x.getBoundingClientRect(); if (x.matches('.thead > button, [data-act="skyNext"]')) x.style.color = b && r.top < b - 17 ? 'transparent' : ''; else x.classList.toggle('ut', !!(b && r.height && r.top < b)); }; // '닫기'와 하늘 넘기기는 글이 잘릴 때 글만 감추고, 시계는 띠 아래로 잠깐 비킨다. 통째로 감추면 눌러도 아무 일이 없었다 (2027-01-01)
     for (const x of [...$('top').children, ...$('mid').children]) if (x.id !== 'inForm') cut(x);
     if ($('inForm')) for (const x of $('inForm').children) if (!x.matches('input, .primary')) cut(x); // 적기 화면은 묶음 하나라 통째로 감추면 적던 칸까지 사라졌다. 걸린 줄(질문)만 감춘다 (2026-12-31)
-    for (const x of $('modal').querySelectorAll('.card > h2, .thead > *')) { const s = x.querySelector('small'); x.style.visibility = ''; if (s && b && b < s.getBoundingClientRect().bottom + 6) cut(s); else { if (s) s.style.visibility = ''; cut(x); } } // 아이폰은 시계 줄만큼 띠가 내려와 창 제목 줄에 걸린다
+    for (const x of $('modal').querySelectorAll('.card > h2, .thead > *')) { const s = x.querySelector('small'); x.classList.remove('ut'); if (s && b && b < s.getBoundingClientRect().bottom + 6) cut(s); else { if (s) s.classList.remove('ut'); cut(x); } } // 아이폰은 시계 줄만큼 띠가 내려와 창 제목 줄에 걸린다
   }
 
   function addItem(text, done) {
@@ -3393,6 +3397,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     shotDrop(); behind(true); // 확인증에서 카드·기록 창으로 돌아가도 넣었던 사진·영상은 메모리에서 바로 사라진다(방침 문구 그대로)
     $('modal').innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">${html}</div>`;
     $('modal').hidden = false; syncHist(); segText($('modal')); fitWords($('modal').querySelectorAll('.lt, .ttxt, h2'), 12);
+    if ($('toast').classList.contains('on')) { if ($('toast').classList.contains('act')) { clearTimeout(toast.h); toast.act = null; $('toast').classList.remove('on'); } underToast(); } // 누름을 받는 알림(별점)은 창이 열리면 치운다. 다른 알림은 누름을 안 받으니 두고, 걸린 제목 줄만 다시 잰다 (2027-01-01)
     const f = (focusSel && $('modal').querySelector(focusSel)) || $('modal').querySelector('[data-autofocus]') || $('modal').querySelector('button, a');
     // 포커스를 주되 창을 그 버튼까지 끌어내리지 않는다 (기록 창은 맨 위 요약부터 보여야 한다)
     try { f && f.focus({ preventScroll: true }); } catch (e) {}
@@ -3431,7 +3436,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 여러 나라에 낼 앱이라 나라별 전화번호는 넣지 않고, 어디서나 통하는 말만 쓴다
   // 처음 쓰는 사람에게 한 번: 왜 쓰는지 한 줄 + 쓰는 법 세 줄 (오락실 기계의 HOW TO PLAY 카드. 2026-12-06 "왜 쓰고 어떻게 쓰면 좋은지 안내해야지"). MENU에서 다시 볼 수 있다
   function openHow(first) {
-    try { localStorage.setItem('bf-howto', '1'); } catch (e) {}
+    howMem = true; try { localStorage.setItem('bf-howto', '1'); } catch (e) {}
     // 처음 뜰 때는 세 줄만: 체험단 13명 중 10명이 '왜' 문단을 긴 설교 글로 읽고 여기서 닫고 싶어 했다 (2026-12-07). MENU에서 다시 열면 전부 보인다
     openModal(`<h2 id="mTitle" class="howh"><small>HOW TO PLAY</small>${first ? '' : tr('how_why')}</h2>
       <ol class="how"><li>${tr('how_1')}</li><li>${tr('how_2')}</li><li>${tr('how_3')}</li></ol>
@@ -3440,7 +3445,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       ${first ? '' : `<p class="sub">${tr('how_chal')}</p>`}
       <div class="row"><button class="primary" data-act="${first ? 'howGo' : 'closeModal'}" data-autofocus>${first ? 'START' : tr('close')}</button></div>`);
   }
-  const howSeen = () => { try { return !!localStorage.getItem('bf-howto'); } catch (e) { return true; } };
+  let howMem = false; // 저장이 안 되는 폰에서도 이번에 본 것은 기억한다(HOW TO PLAY가 되풀이돼 시작을 못 하던 것, 2027-01-01)
+  const howSeen = () => { if (howMem) return true; try { return !!localStorage.getItem('bf-howto'); } catch (e) { return true; } };
   function openCrisis() {
     roundHeavy = true; crisisOpen = true; bgmLevel(state); // 이 창이 떠 있는 동안은 배경음과 큐브 깜빡임을 멈춘다 (2026-12-13)
     // 큐브가 이 순간에만 허세를 내려놓는다. 농담·말줄임표·점수 없음. 도움받을 곳은 번호·기관 이름 없이 ( 2026-12-13)
@@ -3654,12 +3660,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
 
   let nxKeep = ''; // 결과 화면 NEXT 칸: 누르면 그 자리에 설명, 다시 누르면 돌아옴
   // 두 번 톡: 점수를 찍어 화면이 바뀌거나 창을 닫은 바로 뒤의 둘째 누름은 방금 나타난 단추에 떨어진다(결과를 못 보고 지나감, 안 해 봤는데 '다 끝냈어', 기록 창이 열림). 같은 자리(30px 안)를 0.45초 안에 또 누른 것만 막는다: 다른 곳을 빠르게 누르는 것은 그대로 받는다
-  let shutT = -9, tapX = -99, tapY = -99;
+  // 2027-01-01 넓힘: 위의 두 경우만 막아서 '지우기'→'정말 지우기', '부수러 가기'→무게 3, '서포터'→구매 단추가 그대로 눌렸다. 이제 같은 자리를 0.5초 안에 또 눌렀을 때 그 자리의 단추가 달라졌으면 버린다(단추가 아닌 곳이면 그 사이 화면(상태, 창, 메뉴)이 바뀌었을 때). 같은 단추를 되풀이해 누르는 것(MENU를 열었다 바로 닫기, 섞기)은 그대로 받는다
+  let shutT = -9, tapX = -99, tapY = -99, tapT = -9, tapKey = '', tapSig = '', armT = -9;
+  const ARM = 0.7; // 지우는 확인('정말 지우기', '한 번 더 누르면 지워져')이 나타난 뒤 손가락 누름을 안 받는 시간(초)
+  const tapId = el => { const b = el.closest('[data-act], button, a, summary, label'); return b ? [b.dataset.act || b.id || b.tagName, b.dataset.n || '', b.dataset.i || '', b.dataset.w || '', b.dataset.m || '', b.dataset.k || '', b.dataset.v || ''].join('|') : ''; }; // 글자는 안 넣는다: 같은 단추를 빠르게 되풀이해 누르는 것(글자가 바뀌는 단추 포함)은 그대로 받는다. 지우는 확인은 같은 단추라 ARM이 따로 막는다
+  const tapScr = () => state + '|' + $('modal').hidden + '|' + $('panel').hidden;
   document.addEventListener('click', e => {
     if (!e.detail) return; // 키보드·화면 낭독기의 누름
-    const near = Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30, t = nowS();
-    if (near && ((state === 'timer' || state === 'result') && t - stateT < 0.45 && e.target.closest('.zone') || t - shutT < 0.45 && !e.target.closest('#modal'))) { e.stopPropagation(); e.preventDefault(); return; }
-    tapX = e.clientX; tapY = e.clientY;
+    const near = Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30, t = nowS(), key = tapId(e.target), sig = tapScr();
+    if (near && ((state === 'timer' || state === 'result') && t - stateT < 0.45 && e.target.closest('.zone') || t - shutT < 0.45 && !e.target.closest('#modal') || t - tapT < 0.5 && (key ? key !== tapKey : sig !== tapSig))) { e.stopPropagation(); e.preventDefault(); return; }
+    tapX = e.clientX; tapY = e.clientY; tapT = t; tapKey = key; tapSig = sig;
+    const T = $('toast'); // 누름을 안 받는 알림 띠 자리를 눌렀으면 띠를 치운다. 누름은 아래 단추로 그대로 간다
+    if (T.classList.contains('on') && !T.classList.contains('act')) { const r = T.getBoundingClientRect(); if (e.clientY >= r.top && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right) { clearTimeout(toast.h); T.classList.remove('on'); toast.act = null; underToast(); } }
   }, true);
   // 버튼 처리
   document.addEventListener('click', e => {
@@ -3680,9 +3692,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       case 'hint': showHints = false; prefill = b.textContent.split(ZW).join(''); render(); break;
       case 'again': if (starRec && data.items.length < 3) { prefill = starRec.text; inputMode = 'start'; showHints = false; closeModal(); go('input'); } break;
       case 'cancelInput': planNext = false; inputMode = 'start'; showHints = false; go('home'); break;
-      case 'del': confirmDel = true; render(); break;
+      case 'del': confirmDel = true; armT = nowS(); render(); break;
       case 'delNo': confirmDel = false; render(); break;
       case 'delYes':
+        if (e.detail && nowS() - armT < ARM) break; // 지우는 확인은 나타난 뒤 0.7초 동안 손가락 누름을 안 받는다(읽기 전에 지워지던 것, 2027-01-01)
         data.items.splice(cur, 1); persist(); confirmDel = false; cur = 0; spawnT = nowS();
         go(data.items.length ? 'home' : 'input'); break;
       case 'fear': {
@@ -3779,16 +3792,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       case 'howGo': closeModal(); startGame(); break;
       case 'rmRec': {
         const i = +b.dataset.i, key = 'rm' + i;
-        if (confirmKey !== key) { confirmKey = key; openLog(`[data-act="rmRec"][data-i="${i}"]`); break; }
+        if (confirmKey !== key) { confirmKey = key; armT = nowS(); openLog(`[data-act="rmRec"][data-i="${i}"]`); break; }
+        if (e.detail && nowS() - armT < ARM) break;
         confirmKey = ''; data.broken.splice(i, 1); afterRecordsRemoved();
         if (!$('modal').hidden) openLog(); break;
       }
       case 'clearLog':
-        if (confirmKey !== 'clearLog') { confirmKey = 'clearLog'; openLog('[data-act="clearLog"]'); break; }
+        if (confirmKey !== 'clearLog') { confirmKey = 'clearLog'; armT = nowS(); openLog('[data-act="clearLog"]'); break; }
+        if (e.detail && nowS() - armT < ARM) break;
         confirmKey = ''; data.broken = []; afterRecordsRemoved();
         if (!$('modal').hidden) openLog(); break;
       case 'resetAll':
-        if (confirmKey !== 'resetAll') { confirmKey = 'resetAll'; openLog('[data-act="resetAll"]'); break; }
+        if (confirmKey !== 'resetAll') { confirmKey = 'resetAll'; armT = nowS(); openLog('[data-act="resetAll"]'); break; }
+        if (e.detail && nowS() - armT < ARM) break;
         data = { items: [], broken: [], run: null }; persist(); starAnim = null; pendingRec = null; cur = 0; closeModal(); go('input'); break;
     }
     // 같은 화면이 다시 그려져 누른 단추가 사라졌으면(예: '지우기' → '지울까?') 초점을 같은 일을 하는 새 단추나 새로 뜬 질문으로 돌려 준다 (계획표 F12).
@@ -3936,6 +3952,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   // 한 번에 손가락 하나만 따라간다 (두 번째 손가락은 무시)
   cv.addEventListener('pointerdown', e => {
+    if (Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30 && nowS() - tapT < 0.5 && tapScr() !== tapSig) return; // 두 번 톡의 둘째 누름: 단추를 눌러 창이 닫히거나 화면이 바뀐 바로 뒤 같은 자리를 또 누른 것은 큐브 판에서도 버린다('닫기' 두 번에 첫 화면이 시작되던 것, 2027-01-01)
     soonAudio(); $('panel').hidden = true;
     if (down && down.id !== e.pointerId) return;
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
