@@ -315,6 +315,15 @@
   #panel .themes button[aria-pressed="true"]::after, .chip.when[aria-pressed="true"]::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; background: var(--yel); }
   /* 섞기(서포터 꾸미기): 색 칸 맨 아래 한 줄을 다 쓰고, 무엇을 하는지 작은 글로 함께 적는다. 켜져 있는 동안에는 작은 글이 지금 색 이름으로 바뀐다 (2026-12-11) */
   #panel .themes .mix { grid-column: 1 / -1; }
+  /* 얼굴 줄(2027-01-02): 이름 없이 얼굴 그림만. 서포터 얼굴은 안 산 사람에게 점선 칸에 흐리게 보이고, 누르면 서포터 창이 뜬다(확인증 틀과 같은 규칙) */
+  #panel .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #panel .faces button { margin-top: 0; padding: 3px 0; display: flex; align-items: center; justify-content: center; position: relative; min-height: 48px; }
+  #panel .faces .tcube { width: 36px; height: 36px; image-rendering: pixelated; display: block; }
+  #panel .faces button::before { content: ''; position: absolute; inset: 0 -5px; } /* 좁은 폰(360px)에서는 칸이 40px라 누르는 칸만 테두리 밖으로 3px씩 넓힌다(46px, 옆 칸과 겹치지 않게) */
+  #panel .faces button[aria-pressed="true"] { border-color: var(--yel); }
+  #panel .faces button[aria-pressed="true"]::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; background: var(--yel); }
+  #panel .faces .lock { border-style: dashed; } #panel .faces .lock .tcube { opacity: .55; }
+  .suplist .sfaces span { flex-basis: 100%; } .suplist .sfaces .tcube { width: 44px; height: 44px; image-rendering: pixelated; }
   #panel .themes .mix .sw { width: 42px; }
   #panel .themes .mix small { display: block; font-size: 12px; color: color-mix(in srgb, var(--muted) 35%, var(--fg)); }
   #panel .themes span { overflow-wrap: anywhere; min-width: 0; } #panel .themes span:is(:lang(ko), :lang(ja), :lang(zh)), #supBtn small:is(:lang(ko), :lang(ja), :lang(zh)) { word-break: keep-all; } /* 한글 색 이름은 띄어쓰기에서만 줄을 바꾼다('그레이프 소/다' 막기). 칸보다 긴 낱말만 가운데서 끊는다. 라틴 글자에 keep-all을 주면 아이폰 사파리가 '-'와 나눔표를 무시해 'Koralle-Mi/nt'가 된다(2026-12-31 시뮬레이터 24번) */
@@ -325,7 +334,7 @@
   .suplist div { border: 1px dashed var(--line); padding: 8px 6px; font-size: 13px; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; text-align: left; }
   .suplist i { flex: none; width: 18px; height: 12px; }
   .suplist span { min-width: 0; text-wrap: balance; }
-  .suplist small { flex: none; margin-left: auto; color: var(--grn); font-size: 12px; } .suplist .wide:not(.sprops) { flex-wrap: nowrap; } .suplist .wide span { flex: 1 1 auto; }
+  .suplist small { flex: none; margin-left: auto; color: var(--grn); font-size: 12px; } .suplist .wide:not(.sprops, .sfaces) { flex-wrap: nowrap; } .suplist .wide span { flex: 1 1 auto; }
   .suplist .sprops span { flex-basis: 100%; }
   .suplist .sprops .tcube { width: 44px; height: 44px; image-rendering: pixelated; }
   .card p.supwhy { margin: 0 0 8px; font-size: 13px; line-height: 1.4; } .supwhy b { display: block; font-weight: 400; font-size: 15px; color: var(--yel); }
@@ -399,6 +408,8 @@
   .seconds { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .seconds > span:empty { display: none; }
   .second { min-height: 44px; padding: 6px 18px; border: 2px solid var(--cyan); background: none; color: var(--cyan); font-family: var(--kr); font-size: 16px; line-height: 1.2; cursor: pointer; }
   .banner.wait { visibility: hidden; }
+  .tasteln { display: inline-block; margin-top: 12px; padding: 4px 10px; max-width: 92%; color: var(--fg); background: color-mix(in srgb, var(--bg) 82%, transparent); } /* 맛보기 한 줄: 날아다니는 파편 위에서도 읽히게 바탕을 깐다 */
+  .banner.wait + .tasteln { visibility: hidden; }
   .two.soft button { background: none; box-shadow: none; color: var(--fg); border: 2px solid var(--line); }
   .dohint { font-size: 18px; color: var(--fg); }
   .duo { display: grid; grid-template-columns: auto auto auto auto; align-items: center; justify-content: center; gap: 12px 14px; margin: 6px 0 4px; }
@@ -510,6 +521,8 @@
   <div class="themes" id="langs" role="group" aria-labelledby="langLbl"></div>
   <label id="fxLbl" hidden></label>
   <div class="themes" id="fxs" role="group" hidden></div>
+  <label id="faceLbl" hidden></label>
+  <div class="faces" id="faces" role="group" aria-labelledby="faceLbl" hidden></div>
   <label id="themeLbl"></label>
   <div class="themes" id="themes" role="group"></div>
   <button id="supBtn" data-act="sup" hidden></button>
@@ -693,7 +706,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (!b || !STR[b.dataset.lang] || b.dataset.lang === LANG) return;
     LANG = b.dataset.lang;
     try { localStorage.setItem('bf-lang', LANG); } catch (e) {}
-    applyStatic(); renderThemes(); renderFx(); renderSup(); supRedraw(); render();
+    applyStatic(); renderThemes(); renderFx(); renderSup(); renderFaces(); supRedraw(); render();
     const nb = $('langs').querySelector(`[data-lang="${LANG}"]`); if (nb) nb.focus(); // 버튼을 다시 그려도 초점은 고른 언어에
   });
   applyStatic();
@@ -816,6 +829,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const k = b.dataset.themeKey;
     if (k === MIX) { if (canMix()) mixRoll(); } // 켜면 바로 한 번 바뀐다(눌렀는데 아무 일도 없어 보이지 않게). 켜진 채 다시 누르면 또 바뀐다
     else if (canUse('theme', k, THEMES[k])) pickTheme(k);
+    renderFaces(); // 얼굴 칸의 큐브도 새 색으로
     const f = $('themes').querySelector(`[data-theme-key="${k}"]`); if (f) f.focus({ preventScroll: true }); // 칸을 다시 그려도 누른 자리에 초점이 남게
   });
   function applyTheme(k) {
@@ -1093,7 +1107,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 잠긴 것을 눌러 열었을 때만 창 맨 위에 뜨는 말: 무엇을 눌렀고 왜 이 창이 떴는지(2026-12-30 "구매를 혼동없이 이루어지게해야")
   const SUP_WHY = { ko: '이건 서포터 기능이야. 한\u00a0번 사면 계속 열려 있어.', en: 'This is a supporter feature. Buy once and it stays open.', ja: 'これはサポーターの機能。一度買えばずっと使えるよ。', 'zh-Hans': '这是支持者功能。买一次就一直能用。', 'zh-Hant': '這是支持者功能。買一次就一直能用。', es: 'Es una función de Supporter. Se compra una vez y queda abierta.', 'pt-BR': 'É um recurso de Apoiador. Compra uma vez e fica liberado.', de: 'Das ist eine Supporter-Funktion. Einmal kaufen, dann bleibt sie offen.', fr: "C'est une fonction Supporter. Tu achètes une fois, ça reste ouvert.", id: 'Ini fitur Supporter. Beli sekali, terbuka terus.' };
   let supCol = ''; // 눌러서 온 틀 색: 견본 확인증을 그 색으로 보인다
-  let supWhy = ''; // 'shot' 사진·영상 단추, 'frame' 틀 색, '' MENU
+  let supWhy = ''; // 'shot' 사진·영상 단추, 'frame' 틀 색, 'face' MENU의 잠긴 얼굴, '' MENU
+  let supFace = '', supFaceAt = 0; // 눌러서 온 얼굴: 보기 큐브가 그 얼굴부터 나오고, 사면 그 얼굴이 바로 골라진다
+  var FACE_UP = false; // 얼굴 표(아래쪽 '얼굴 고르기' 칸)가 준비된 뒤에 true. 그 전에 불리는 그리기 함수가 아직 없는 표를 읽지 않게 한다(그래서 var)
   const supT = () => SUP_STR[LANG] || SUP_STR.en;
   const PAY = () => { const b = window.BFPay; return b && ['product', 'buy', 'restore', 'owned'].every(k => typeof b[k] === 'function') ? b : null; };
   // 결제는 됐는데 확인이 늦을 때. '결제가 끝나지 않았어'라고 하면 돈 낸 사람이 놀라고 또 누른다(2026-12-30)
@@ -1102,7 +1118,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const holdMsg = () => supHold === 'late' ? SUP_LATE[LANG] || SUP_LATE.en : supHold ? supT().pending : '';
   function renderSup() { // MENU의 서포터 단추. 이름만 있으면 무엇인지 몰라서, 안 산 사람에게는 열리는 것을 한 줄로 적는다(2026-12-30)
     const own = OWNED.includes('supporter'), fx = FX_STR[LANG] || FX_STR.en; $('supBtn').hidden = !PAY();
-    $('supBtn').innerHTML = `<b>${esc(supT().menu)}</b>` + (own ? '' : `<small>${esc([shotT().sup, `${fx.label} ${demoFxKeys().length}`, `${trTheme('label')} ${demoKeys().length}`].join(' · '))}</small>`);
+    $('supBtn').innerHTML = `<b>${esc(supT().menu)}</b>` + (own ? '' : `<small>${esc([shotT().sup, `${fx.label} ${demoFxKeys().length}`, `${trTheme('label')} ${demoKeys().length}`].concat(FACE_UP && faceOn() ? `${faceT().label} ${FACE_SUP.length}` : []).join(' · '))}</small>`);
   }
   function setSup(owned, since) {
     const had = OWNED.includes('supporter'), at = since ? (typeof since === 'number' ? since : Date.parse(since)) : 0;
@@ -1111,10 +1127,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     try { localStorage.setItem('bf-owned', JSON.stringify(OWNED)); if (SUP_AT) localStorage.setItem('bf-supat', SUP_AT); else localStorage.removeItem('bf-supat'); } catch (e) {}
     if (had && !owned) { // 스토어가 '없다'고 하면(환불 등) 쓰던 유료 꾸미기를 기본으로 돌린다
       if (!canUse('fx', fxKey, FX[fxKey])) { fxKey = 'classic'; try { localStorage.setItem('bf-fx', fxKey); } catch (e) {} }
+      if (!faceCan(faceKey)) { faceKey = 'side'; try { localStorage.setItem('bf-face', faceKey); } catch (e) {} } // 쓰던 서포터 얼굴도 기본으로. 이미 남긴 기록의 얼굴은 그대로다
       if ((mixOn && !canMix()) || !canUse('theme', themeKey, THEMES[themeKey])) pickTheme(canUse('theme', themeKey, THEMES[themeKey]) ? themeKey : defaultTheme); // 섞기도 꺼진다. 쓰던 색이 무료 색이면 그 색 그대로
     }
     if (owned) { supHold = ''; supMsg = ''; }
-    renderThemes(); renderFx(); renderSup();
+    if (!had && owned && supWhy === 'face' && supFace && FACE_UP) pickFace(supFace); // 잠긴 얼굴을 눌러서 와서 샀으면 그 얼굴이 바로 씌워진다(산 사람이 달라진 것을 바로 보게)
+    renderThemes(); renderFx(); renderSup(); renderFaces();
     if (had !== !!owned && $('certPv') && !shot && !(film && film.on)) openCert(certI, certFrom, certTxt); // 답이 늦게 와서 이미 확인증으로 돌아와 있으면 잠금 표시를 바로 바꾼다
   }
   function supItems() {
@@ -1123,6 +1141,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     return [`<div class="wide sshot"><i class="cam"></i><span>${esc(shotT().sup)}</span>${tag}</div>`]
       .concat(`<div class="wide smix"><i style="background:${mixBand(paid)}"></i><span>${esc(trTheme('label'))}: ${paid.map(k => esc(trTheme(k))).join(', ')}, ${esc(trTheme('mix'))}</span>${tag}</div>`)
       .concat(`<div class="wide"><i style="background:linear-gradient(90deg,${CERT_COL.filter(c => !c.free).map((c, k, A) => `${c.fr} ${k * 100 / A.length}% ${(k + 1) * 100 / A.length}%`).join(',')})"></i><span>${esc(tr('cert_sup'))}</span>${tag}</div>`)
+      .concat(FACE_UP && faceOn() ? `<div class="wide sfaces"><span>${esc(faceT().sup)}</span>${FACE_SUP.map(k => cubeIcon('smug', 44, '', '', k)).join('')}${tag}</div>` : []) // 서포터 얼굴(켜진 뒤에만): 이름 대신 그림 셋
       .concat(SUP_PROPS_ON ? `<div class="wide sprops"><span>${esc(supT().props)}</span>${SUP_PROPS.map(k => cubeIcon('smug', 44, k)).join('')}${tag}</div>` : []).join(''); // 서포터 소품(숨김 깃발이 켜진 뒤에만): 이름 대신 그림 셋
   }
   // 부숴 보기 ( 2026-12-23): 색 막대와 글자만으로는 무엇을 사는지 안 보였다. 서포터 색 큐브를 누르면 그 자리에서 색종이로 부서지고 다음 색 큐브가 나온다. 기록·숫자와는 무관하다
@@ -1136,7 +1155,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function demoCells(px, c) { // 지금 쓰는 색은 그대로 두고 이 큐브만 서포터 색으로 계산한다
     const ks = demoKeys(), keep = Object.assign({}, COL);
     Object.assign(COL, THEMES[ks[demoI % ks.length]].block);
-    try { return blockCells(c, px / 2.5, 'smug', ''); } finally { Object.assign(COL, keep); }
+    // 얼굴 고르기가 켜져 있으면 보기 큐브가 서포터 얼굴을 쓴다: 안 산 사람에게는 부술 때마다 다음 얼굴(눌러서 온 얼굴부터), 산 사람에게는 골라 둔 얼굴
+    const fk = !FACE_UP || !faceOn() ? '' : demoOwn() ? faceNow() : FACE_SUP[(Math.max(0, FACE_SUP.indexOf(supFace)) + Math.max(0, demoI - supFaceAt)) % FACE_SUP.length];
+    try { return blockCells(c, px / 2.5, 'smug', '', '', fk); } finally { Object.assign(COL, keep); }
   }
   function demoDraw() {
     const cv = $('supCv'); if (!cv) return null; $('supDemo').classList.remove('run');
@@ -1144,7 +1165,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); g.scale(dpr, dpr);
     const box = $('supDemo').getBoundingClientRect(), o = cv.getBoundingClientRect(), b = demoCells(box.height < 130 ? 56 : 74, [box.left - o.left + box.width / 2, box.top - o.top + (box.height - 14) / 2]); // 낮은 화면은 칸이 작다
     for (const q of b.cells) { g.fillStyle = q.color; g.fillRect(q.x, q.y, b.u, b.u); }
-    return { g, w, h, b };
+    return { g, w, h, b, floor: box.bottom - o.top }; // floor: 시연 칸의 아래 끝. 모형 그림은 여기까지만 그린다
   }
   function supSmash(k, quiet) {
     const cv = $('supCv'); if (!cv || demoRun && !k) return;
@@ -1158,7 +1179,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         if (demoRun !== id) return; if (!cv.isConnected) { demoRun = 0; return; }
         const t = Math.max(0, (now - id) / 1000); d.g.clearRect(0, 0, d.w, d.h);
         if (t >= F.boom && !hit) { hit = true; if (!quiet) { if (F.hit) F.hit(); else sndShatter(1); vibrate(20); } }
-        if (t < F.dur + 0.2) { d.g.save(); F.draw(d.g, s, t); d.g.restore(); requestAnimationFrame(step); } else { demoRun = 0; next(); demoDraw(); }
+        if (t < F.dur + 0.2) { d.g.save(); d.g.beginPath(); d.g.rect(0, 0, d.w, d.floor); d.g.clip(); F.draw(d.g, s, t); d.g.restore(); requestAnimationFrame(step); } else { demoRun = 0; next(); demoDraw(); } // 기계가 나오는 모형은 시연 칸 아래로 안 그린다: 파쇄기 조각과 기계가 1~2초 동안 아래 단추와 글을 덮었다(P18, 2027-01-03). 색종이(아래 길)는 조각이 창 전체로 흩어지는 꼴 그대로 둔다
       };
       requestAnimationFrame(step); return;
     }
@@ -1211,18 +1232,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   let supBack = null; // 확인증에서 열었으면 [몇 번째, 어디서 연 확인증인지]. 닫으면 그 확인증으로 돌아간다(산 기능을 바로 쓰게)
   function openSup(first, film) {
     if ($('toast').classList.contains('on')) { clearTimeout(toast.h); toast.act = null; $('toast').classList.remove('on'); underToast(); } // 띠가 떠 있는 채 열면 '닫기'를 덮었다 (2027-01-01)
-    const t = supT(), own = OWNED.includes('supporter'), tf = FX_STR[LANG] || FX_STR.en;
+    const t = supT(), own = OWNED.includes('supporter'), tf = FX_STR[LANG] || FX_STR.en, fOn = FACE_UP && faceOn();
     // 산 사람에게는 '고마워'와 어디서 쓰는지를 맨 먼저 보인다(전에는 맨 아래라 작은 화면에서 안 보였다). 안 산 사람에게는 '자동 결제 없어'를 값 단추 바로 위에 늘 보인다(2026-12-30 마지막 검수)
-    const rest = `${own ? `<p class="supown">${t.owned}</p><p class="sub">${t.where}${SUP_PROPS_ON ? ' ' + t.whereP : ''}</p>` : ''}<div class="suplist" role="group" aria-label="${esc(t.inside)}">${supItems()}</div>
+    const rest = `${own ? `<p class="supown">${t.owned}</p><p class="sub">${fOn ? faceT().whereF : t.where}${SUP_PROPS_ON ? ' ' + t.whereP : ''}</p>` : ''}<div class="suplist" role="group" aria-label="${esc(t.inside)}">${supItems()}</div>
       <p class="sub">${t.year}</p>
-      ${own ? '' : `<p class="sub">${SUP_PROPS_ON ? t.freeP : t.free}</p>
+      ${own ? '' : `<p class="sub">${fOn ? (SUP_PROPS_ON ? faceT().freeFP : faceT().freeF) : SUP_PROPS_ON ? t.freeP : t.free}</p>
       <div class="row"><button class="link" data-act="supRestore"${supBusy ? ' disabled' : ''}>${t.restore}</button></div>
       <div class="supfoot">${supMsg ? `<p class="sub" role="status">${supMsg}</p>` : `<p class="sub">${t.body}</p>`}<button class="primary" data-act="supBuy"${supBusy || !supInfo ? ' disabled' : ' data-autofocus'}>${supInfo && !supBusy ? esc(t.buy.replace('{p}', supInfo.price)) : supAsked && !supBusy ? t.noprod : t.wait}</button></div>
 `}`;
     // 값이나 구매 답이 늦게 와서 다시 그릴 때는 아래쪽 글과 단추만 바꾼다. 창을 통째로 다시 그리면 돌던 보기가 첫 장면에서 멈췄다(2026-12-30 최종점검)
     if (!first && $('supRest')) { $('supRest').innerHTML = rest; demoMark(); if (own && $('supWhy')) { $('supWhy').remove(); if (!demoRun) demoDraw(); } if (!document.activeElement || document.activeElement === document.body) { const f = $('supRest').querySelector('[data-autofocus]') || document.querySelector('#modal .thead button'); try { f && f.focus({ preventScroll: true }); } catch (e) {} } return; }
     if (demoKeep()) demoFx = fxKey; demoRun = 0; filmRun = 0; if (first) { demoAuto = 1; filmAuto = 1; filmFirst = !!film; }
-    openModal(`<div class="thead"><h2 id="mTitle" class="howh"><small>SUPPORTER</small></h2><button class="link" ${supBack ? `data-act="cert" data-i="${supBack[0]}" data-from="${supBack[1]}"` : 'data-act="closeModal"'}${own ? ' data-autofocus' : ''}>${tr('close')}</button></div><span id="supMark" hidden></span>${supWhy && !own ? `<p class="supwhy" id="supWhy"><b>${esc(supWhy === 'shot' ? shotT().sup : tr('cert_sup'))}</b>${esc(SUP_WHY[LANG] || SUP_WHY.en)}</p>` : ''}
+    openModal(`<div class="thead"><h2 id="mTitle" class="howh"><small>SUPPORTER</small></h2><button class="link" ${supBack ? `data-act="cert" data-i="${supBack[0]}" data-from="${supBack[1]}"` : 'data-act="closeModal"'}${own ? ' data-autofocus' : ''}>${tr('close')}</button></div><span id="supMark" hidden></span>${supWhy && !own ? `<p class="supwhy" id="supWhy"><b>${esc(supWhy === 'shot' ? shotT().sup : supWhy === 'face' ? faceT().sup : tr('cert_sup'))}</b>${esc(SUP_WHY[LANG] || SUP_WHY.en)}</p>` : ''}
       <canvas id="supCv" aria-hidden="true"></canvas>
       <div class="supstage"><button type="button" id="supDemo" data-act="supSmash">${esc(t.demo)}</button><button type="button" id="supShot" data-act="supShot" aria-label="${esc(shotT().sup)}"><canvas id="supShotCv" aria-hidden="true"></canvas><span aria-hidden="true">${esc(shotT().add)}</span></button></div>
       <div class="supfx" role="group" aria-label="${esc(tf.label)}">${demoFxKeys().map(k => `<button type="button" data-act="supFx" data-k="${k}" aria-pressed="${k === demoOn()}">${esc(tf[k])}</button>`).join('')}</div>
@@ -1628,6 +1649,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const PROP_HEAD = { meteor: [0.42, 0.42], gift: [0.42, 0.42], crown: [0.42, 0.84], bar: [0.42, 0.84], phones: [0, 0.42] }; // 소품이 윗면 위로 솟는 높이 [평소, 겁먹거나 맞았을 때](큐브 크기의 몇 배. 두 칸 ≈ 0.42). 말풍선 아래에 그만큼 자리를 더 잡는다
   const propHead = up => { const h = PROP_HEAD[disgOf(data.items[cur]) || propOf(data.items[cur])]; return h ? h[up ? 1 : 0] : 0; };
   let homeFit = 1; // 홈: 할 일 글이 들어갈 자리가 없으면 큐브를 줄이는 배율. fitLabel 때 잰다
+  let armFit = 1; // 장전: 왕관처럼 머리 위로 솟는 소품 때문에 큐브가 내려와 할 일 글이 아예 안 보일 때만 큐브를 줄이는 배율. fitLabel 때 잰다
   let timerFit = null; // 타이머 화면의 [블록 크기 배율, 블록 중심 높이 비율]. fitLabel 때 잰다
   const cubeTarget = () => { const big = state === 'timer' || state === 'armed' || state === 'frozen';
     const ask = state === 'fear' || state === 'guess';
@@ -1635,6 +1657,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     // 타이머 화면: 윗글과 아래 밀기 칸 사이에 블록과 할 일 글이 겹치지 않게 들어가도록 fitLabel이 잰 값을 쓴다
     if (state === 'timer' && timerFit) { s = timerFit[0]; c = timerFit[1]; }
     if (state === 'home') s *= homeFit;
+    if (state === 'armed' || state === 'frozen') s *= armFit;
     // 예상 점수만큼 큐브가 커진다: 1점은 작게, 10점은 화면이 허락하는 만큼 크게 (2026-12-07 첫 손맛). 점수를 건너뛰었으면 가운데 크기
     if (big) { const it = data.items[cur], k = it && heavyOf(it) ? (heavyOf(it) - 1) / 9 : 0.5; s = state === 'timer' ? s * (0.7 + 0.3 * k) : Math.min(1.45, s * (0.75 + 0.5 * k)); }
     // 말풍선 없는 시작 화면(기다리는 큐브 없음): 아래 글이 길어 자리가 좁으면 큐브를 줄여 로고와 아래 글 사이에 넣는다(2026-12-13: 줄이 넷 붙으면 큐브가 로고를 덮었다. 큐브 높이 ≈ 2.4×크기)
@@ -1701,13 +1724,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       const ring = 1.2 * (1 + 0.11 * rg0) * (0.7 + 0.3 * (bf0 ? (bf0 - 1) / 9 : 0.5)), up = Math.max(1.25, ring), gapT = ring > 1.25 ? 24 : 16, gapB = rg0 === 3 ? 18 : rg0 === 2 ? 4 : 0; // 24 = 말풍선 꼬리 14 + 큐브가 위로 흔들리는 6 + 고리 선 두께·여유 4
       const fit = w => { topFloor = $('top').getBoundingClientRect().bottom; return (bt - topFloor - gapT - gapB - w) / ((up + 1.5 + head) * sz); }, top = $('top').classList;
       const sMin = (ring > 1.25 ? 0.55 : 0.7) * Math.min(1, 57.6 / sz); /* 57.6 = 360 폭의 큐브. 넓고 낮은 화면에서는 큰 큐브 때문에 안내가 먼저 사라졌다 (2026-12-31) */ // 고리 자리를 더 잡는 만큼 큐브를 조금 더 줄일 수 있게 한다: 360×640에서 고리 때문에 안내 두 줄('가서 해 봐' 등)이 먼저 사라지지 않게. 고리가 없으면 0.7 그대로
+      // 안내 두 줄을 다 숨기는 문턱. 머리 위 소품(유성·왕관)이 있으면 그 높이만큼 낮춘다: 소품까지 합친 덩어리가 소품 없는 큐브의 가장 작은 꼴과 같은 높이가 될 때까지는 큐브를 더 줄여 안내를 지킨다.
+      // 유성으로 변장하는 날(엿새에 한 번) 독·프 작은 화면에서 '가서 해 봐'·'시간 끝' 안내가 사라졌다 (2027-01-03 P19). 소품이 없으면 전과 같다(sMin - 0.1)
+      const sLow = (sMin - 0.1) * (up + 1.5) / (up + 1.5 + head);
       let want = full, s = fit(want);
       if (s < sMin) { want = Math.min(full, 68); s = fit(want); }
       // 안내 두 줄은 덜 중요한 것부터: '시간을 누르면 바꿀 수 있어' → 할 일 글자 20px → 그래도 안 되면 '가서 해 봐. 다 안 해도 돼.'까지 (2026-12-31: 360×640 독·스·프·포에서 두 줄이 한꺼번에 사라졌다)
       if (s < sMin) { top.add('tight1'); s = fit(want); }
       if (s < sMin && parseFloat(getComputedStyle(el).fontSize) > 20) { el.style.fontSize = '20px'; want = full = Math.min(el.scrollHeight, 96) + 12; s = fit(want); }
-      if (s < sMin - 0.1) { top.add('tight'); want = full; s = fit(want); }
-      if (s < sMin) { want = Math.min(full, 56); s = Math.max(0.5, fit(want)); } // 글은 한 줄만 보이고 끝에 …
+      // 기록이 3·6·9개째면 말풍선이 긴 통계 말(past_down·past_up)로 바뀐다. 그 말 때문에 안내 두 줄이 다 사라질 참이면 통계 말을 먼저 빼고 여느 말로 다시 맞춘다 (2027-01-02 P16: 360x640 독·프에서 '가서 해 봐. 다 안 해도 돼.'까지 사라졌다)
+      if (head && s < sLow) { want = Math.min(full, 68); s = fit(want); } // 소품이 있을 때만: 안내를 숨기기 전에 할 일 글 자리를 한 번 더 줄여 본다(글자가 작아진다)
+      if (s < sLow && pastSay && state === 'timer' && !timerDone && $('say')) { pastSay = false; $('say').innerHTML = sayInner(tr(phrase, { b: it0 && it0.before })); return fitLabel(); }
+      if (s < sLow) { top.add('tight'); want = full; s = fit(want); }
+      if (s < sMin && !(head && s >= sLow && s < sMin - 0.1 && !top.contains('tight'))) { want = Math.min(full, 56); s = Math.max(0.5, fit(want)); } // 글은 한 줄만 보이고 끝에 …. 소품 덕에 안내를 지킨 좁은 띠(sLow ~ sMin - 0.1)에서는 글을 자르지 않고 큐브만 작게 둔다
       s = Math.min(1.2, s);
       const slack = Math.max(0, bt - topFloor - gapT - gapB - want - (up + 1.5 + head) * sz * s);
       timerFit = [s, (topFloor + gapT + slack / 2 + (up + head) * sz * s) / H];
@@ -1716,6 +1745,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const roomNow = () => { const [ts, tc] = cubeTarget(); return first.getBoundingClientRect().top - 12 - (H * tc + labelAt(cubeSize() * ts)); };
     // 홈: 큐브 셋이면 아래 글이 길어 360×640에서 할 일 글이 아예 안 보였다. 두 줄까지 들어가게 큐브를 줄인다 (2026-12-31)
     homeFit = 1; if (state === 'home') { const need = Math.min(el.scrollHeight, 58); while (homeFit > 0.6 && roomNow() < need) homeFit -= 0.05; }
+    // 장전: 작은 화면에서 왕관 쓴 큐브면 할 일 글이 사라졌다(한국어를 뺀 8개 언어, 360×640 이하). 그때만 한 줄이 들어갈 만큼 큐브를 줄인다 (2027-01-02)
+    armFit = 1; if (state === 'armed' && roomNow() < 20) { const need = Math.min(el.scrollHeight, 30); while (armFit > 0.7 && roomNow() < need) armFit -= 0.05; }
     // 예상 점수 화면: 할 일 글이 들어갈 자리가 모자라면 안내 한 줄(비교할 거야)부터 숨긴다
     const fsub = state === 'fear' ? $('bottom').querySelector('.sub') : null;
     if (fsub) { fsub.hidden = false; if (el.scrollHeight > roomNow()) fsub.hidden = true; }
@@ -1828,9 +1859,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     try { localStorage.setItem('bf-bgm', bgmKey); } catch (err) {}
     renderJuke(); soonAudio(); // 곡은 소리 장치가 켜지면 ensureAudio가 맞춘다
   });
+  let sndK = 1; // 터지는 소리의 세기(시간만큼 크게 터짐). 터지는 소리를 부르는 동안만 바뀌고 바로 1로 돌아온다
   function env(g, t0, atk, peak, dec) {
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + atk);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak * sndK, 0.0002), t0 + atk);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + atk + dec);
   }
   function out(node, pan) {
@@ -1897,12 +1929,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   // 칩튠(사각파) 효과음
   function chip(t, f, d, g) {
+    g *= sndK;
     const o = AC.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(f, t);
     const gn = AC.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(g, t + 0.004);
     gn.gain.setValueAtTime(g, t + d - 0.01); gn.gain.linearRampToValueAtTime(0.0001, t + d);
     o.connect(gn); out(gn); o.start(t); o.stop(t + d + 0.02);
   }
   const arp = (notes, step, g) => { if (!AC) { if (acWait) acWait.push(() => arp(notes, step, g)); return; } const t = AC.currentTime; notes.forEach((f, i) => { if (f > 1) chip(t + i * step, f, step, g); }); }; // 0 = 쉼표
+  // 시간을 절반 넘게 채운 판에만 얹는 소리: 낮게 깔리는 쿵과 긴 꼬리(g = 0~1), 뒤따라 터지는 작은 펑(i번째, 음이 올라간다)
+  // 낮은 쿵: 110Hz 아래 사인파는 폰 스피커에서 거의 안 들려서, 같은 때 사각파(165→41Hz, 배음이 500Hz 위로 실린다)를 함께 낸다
+  function sndBig(g) { if (!AC) return; const t = AC.currentTime; tone(t, 'sine', 110, 30, 0.3 * g, 0.55); tone(t, 'square', 165, 41, 0.16 * g, 0.45); noiseHit(t + 0.05, 'lowpass', 900, 0.6, 0.35 * g, 0.7, 80); }
+  function sndPop(i) { if (!AC) return; const t = AC.currentTime; noiseHit(t, 'lowpass', 1800, 0.6, 0.3, 0.16, 200); chip(t, [784, 988, 1175, 1568][i % 4], 0.07, 0.05); }
   function sndCoin() { arp([988, 1319], 0.07, 0.07); }
   function sndArm() { arp([523, 784], 0.06, 0.07); }
   function sndDing() { arp([784, 0, 784, 1047], 0.09, 0.06); }
@@ -1936,6 +1973,144 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     scared: [[1, 2, 1], [2, 2, 1], [1, 3, 1], [2, 3, 0], [4, 2, 1], [5, 2, 1], [4, 3, 1], [5, 3, 0], [3, 5, 0], [4, 5, 0], [3, 6, 0], [4, 6, 0]],
     ouch: [[1, 3, 0], [2, 3, 0], [4, 3, 0], [5, 3, 0], [3, 6, 0], [4, 6, 0]], // 맞아도 아픈 얼굴이 아니라 꾹 참는 얼굴 (체험단: 아파하면 미안해짐)
   };
+  // 새 기본 얼굴 '곁눈질' (2027-01-02, plan/analysis/2027-01-02-face/README.md): 반쯤 감은 눈으로 옆을 보며 깔보는 놈.
+  // **켜는 날 FACE_FROM에 날짜 하나만 넣는다. 폰 날짜로 그날 0시부터 모든 화면이 이 얼굴이 된다.** 비우면 꺼진다. 미리 보기: 주소 끝에 ?face=1
+  // 2027-01-03에 내는 판부터 켠다. 날짜를 하루 앞(01-02)으로 넣은 까닭: 01-03으로 넣으면 그때 아직 01-02인 나라(미주)는 제 0시까지 옛 얼굴이고 스토어 그림과 어긋난다. 새 판을 받는 즉시 어느 나라에서나 켜진다
+  // calm·ouch는 지금 것 그대로( ). 표정 여섯 말고 움직임 둘이 더 있다: roll 큰소리치다 눈동자가 반대쪽으로 굴러감 / glance 타이머가 돌 때 위의 시계를 힐끔
+  // 눈동자는 원래 두 칸 높이다. smug는 눈꺼풀이 윗칸을 가렸고 → uneasy는 눈꺼풀이 올라가 둘 다 보이고(한 칸으로 두니 얼음·두부에서 흰자가 묻혀 순한 점눈이 됐다) → scared는 눈을 다 뜨고 눈동자가 한 칸으로 작아진다. 눈은 늘 1·2, 5·6칸이라 선글라스가 다 가린다
+  const FACE_FROM = '2027-01-02', FACE_TEST = /[?&]s?face=1(&|$)/.test(location.search); // ?sface=1(서포터 얼굴 미리 보기)도 새 얼굴을 켠다
+  const FACES2 = { ...FACES,
+    smug: [[1, 3, 0], [2, 3, 0], [5, 3, 0], [6, 3, 0], [1, 4, 0], [2, 4, 1], [5, 4, 0], [6, 4, 1], [3, 6, 0], [4, 6, 0], [5, 6, 0], [6, 5, 0]],
+    blink: [[1, 3, 0], [2, 3, 0], [5, 3, 0], [6, 3, 0], [3, 6, 0], [4, 6, 0], [5, 6, 0], [6, 5, 0]], // 감은 눈은 눈꺼풀 줄에 둔다(한 줄 내리면 오른쪽 눈이 입꼬리에 붙는다). 입은 smug와 같아서 깜빡일 때 안 튄다
+    roll: [[1, 3, 0], [2, 3, 0], [5, 3, 0], [6, 3, 0], [1, 4, 1], [2, 4, 0], [5, 4, 1], [6, 4, 0], [3, 6, 0], [4, 6, 0], [5, 6, 0]], // 오른쪽 눈동자가 입꼬리에 붙으니 이때만 입꼬리를 내린다
+    uneasy: [[1, 3, 0], [2, 3, 1], [5, 3, 0], [6, 3, 1], [1, 4, 0], [2, 4, 1], [5, 4, 0], [6, 4, 1], [3, 6, 0], [4, 6, 0], [5, 6, 0], [7, 1, '#ffffff'], [7, 2, '#4fb8f5']], // 식은땀은 오른쪽 관자놀이에 두 색(얼음·두부에서도 한 칸은 보인다). 이마 가운데는 보석으로 보였다
+    glance: [[1, 3, 0], [2, 3, 1], [5, 3, 0], [6, 3, 1], [1, 4, 1], [2, 4, 1], [5, 4, 1], [6, 4, 1], [3, 6, 0], [4, 6, 0], [5, 6, 0], [7, 1, '#ffffff'], [7, 2, '#4fb8f5']],
+    scared: [[1, 2, 1], [2, 2, 1], [5, 2, 1], [6, 2, 1], [1, 3, 1], [2, 3, 0], [5, 3, 0], [6, 3, 1], [1, 4, 1], [2, 4, 1], [5, 4, 1], [6, 4, 1], [3, 5, 0], [4, 5, 0], [3, 6, 0], [4, 6, 0]],
+  };
+  // 하던 판에서는 0시를 넘겨도 얼굴이 안 바뀐다(오늘의 큐브와 같은 규칙)
+  // 타이머의 움직임 둘(새 얼굴만, 2027-01-02): 식은땀 한 방울이 관자놀이에 맺혀 있다가(0 = 표의 자리) 흘러내리고(1·2) 떨어진다(3). 시계를 힐끔 보는 간격은 시간이 줄수록 잦아진다
+  const SWEAT = [null, [[7, 2, '#ffffff'], [7, 3, '#4fb8f5']], [[7, 4, '#4fb8f5']], []];
+  let drip = 0; // 지금 그릴 식은땀 장면. 화면의 타이머 큐브를 그릴 때만 frame이 바꾸고 바로 0으로 되돌린다(카드·확인증·공유 영상의 땀은 늘 제자리)
+  const glanceGap = () => { const w = timerEnd > 0 ? warm() : 0; return w > 0.85 ? 1.6 : w > 0.5 ? 3 : 5; }; // 시간 없이 하는 판은 줄어드는 시간이 없으니 늘 5초
+  let faceNew = null;
+  const FACE_AT = (([y, m, d]) => new Date(+y, m - 1, +d).getTime())(FACE_FROM.split('-')); // 그 날 0시(폰 시각). 비었거나 날짜가 아니면 NaN이라 켜지지 않는다
+  const newFace = () => { if (faceNew === null || !['fear', 'timer', 'armed', 'frozen'].includes(state)) faceNew = FACE_TEST || Date.now() >= FACE_AT; return faceNew; };
+  // ---------- 얼굴 고르기와 서포터 얼굴 (2027-01-02에 만듦, plan/analysis/2027-01-02-supface/README.md) ----------
+  // **새 얼굴과 같은 날 켜진다(2027-01-03에 내는 판부터): FACE_FROM의 날짜를 함께 쓴다. 따로 켜려면 SFACE_FROM에 날짜를 직접 적고(예: '2027-01-07'), 이것만 끄려면 ''로 둔다.** 미리 보기: 주소 끝에 ?sface=1
+  // 켜지면 MENU에 '얼굴' 줄이 생긴다. 무료 둘(side 새 기본 '곁눈질', dot 옛 얼굴 '점눈')은 누구나 고르고, 서포터 셋은 산 사람만 고른다( 01-02 16:02 '가' 안).
+  // 안 산 사람에게는 결제할 수 있는 폰에서만 흐리게 보이고 누르면 서포터 창이 뜬다(확인증 틀과 같은 규칙). 새 얼굴이 꺼져 있으면 이것도 꺼진다(서포터 얼굴은 새 얼굴의 눈 자리에 맞춰 그렸다)
+  // 이름·사연은 붙이지 않는다(이름 붙은 것은 치기를 망설인다). 단추는 그림만이고 낱말(FACE_STR)은 화면 읽기 도구용이다. 큐브는 허세 부리는 놈이라 얼굴마다 허세의 종류가 다르고, 부수기 직전에는 모두 눈이 커진다
+  //   tease 메롱: 윙크하고 혀를 내민다. 버릇(roll)은 혀 날름 / meh 시큰둥: 눈 감고 관심 없는 척. 버릇은 하품, 타이머에서는 한쪽만 실눈 / tough 센 척: 화난 눈썹에 이를 악문다. 버릇은 눈썹 꿈틀
+  // calm(무거운 말 창, 들통난 놈)은 어느 얼굴이나 같은 무표정이다. 눈은 모두 3·4줄에 있어 선글라스가 가린다(센 척의 눈썹만 안경 위로 나온다). 식은땀 자리(7,1)(7,2)는 새 기본 얼굴과 같다
+  const SFACE_FROM = FACE_FROM, SFACE_TEST = /[?&]sface=1(&|$)/.test(location.search);
+  const SFACE_AT = (([y, m, d]) => new Date(+y, m - 1, +d).getTime())(SFACE_FROM.split('-')); // 그 날 0시(폰 시각). 비었거나 날짜가 아니면 NaN이라 켜지지 않는다
+  const SFACE_DEF = { paid: true, since: SFACE_FROM }; // 서포터 1년 약속은 켜는 날부터 센다
+  const TG = '#ff5c8a', FW = [[1, 2, 1], [2, 2, 1], [5, 2, 1], [6, 2, 1], [1, 3, 1], [2, 3, 0], [5, 3, 0], [6, 3, 1], [1, 4, 1], [2, 4, 1], [5, 4, 1], [6, 4, 1]], FSW = [[7, 1, '#ffffff'], [7, 2, '#4fb8f5']]; // 혀 색 / 다 뜬 눈 / 식은땀
+  const FACE_SETS = { side: FACES2, dot: FACES,
+    tease: { calm: FACES.calm,
+      smug: [[1, 4, 0], [2, 4, 0], [5, 3, 0], [6, 3, 1], [5, 4, 0], [6, 4, 0], [2, 6, 0], [3, 6, 0], [4, 6, 0], [5, 6, 0], [3, 7, TG], [4, 7, TG]],
+      roll: [[1, 4, 0], [2, 4, 0], [5, 3, 0], [6, 3, 1], [5, 4, 0], [6, 4, 0], [2, 6, 0], [3, 6, 0], [4, 6, 0], [5, 6, 0], [4, 7, TG], [5, 7, TG]],
+      blink: [[1, 4, 0], [2, 4, 0], [5, 4, 0], [6, 4, 0], [2, 6, 0], [3, 6, 0], [4, 6, 0], [5, 6, 0], [3, 7, TG], [4, 7, TG]],
+      uneasy: [[1, 3, 0], [2, 3, 1], [1, 4, 0], [2, 4, 1], [5, 3, 0], [6, 3, 1], [5, 4, 0], [6, 4, 1], [3, 6, 0], [4, 6, 0], [4, 7, TG], ...FSW], // 혀를 반쯤 넣고 두 눈을 뜬다
+      glance: [[1, 3, 0], [2, 3, 1], [1, 4, 1], [2, 4, 1], [5, 3, 0], [6, 3, 1], [5, 4, 1], [6, 4, 1], [3, 6, 0], [4, 6, 0], [4, 7, TG], ...FSW],
+      scared: [...FW, [3, 5, 0], [4, 5, 0], [3, 6, 0], [4, 6, 0], [3, 7, TG], [4, 7, TG]], // 혀를 내민 채 얼어붙는다
+      ouch: [[1, 3, 0], [2, 4, 0], [6, 3, 0], [5, 4, 0], [3, 6, 0], [4, 6, 0]] }, // 꾹 참는 얼굴(> <). 아파하는 얼굴은 만들지 않는다
+    meh: { calm: FACES.calm,
+      smug: [[1, 4, 0], [2, 4, 0], [5, 4, 0], [6, 4, 0], [3, 6, 0], [4, 6, 0]],
+      roll: [[1, 4, 0], [2, 4, 0], [5, 4, 0], [6, 4, 0], [3, 5, 0], [4, 5, 0], [3, 6, 0], [4, 6, 0]],
+      blink: [[1, 4, 0], [2, 4, 0], [5, 4, 0], [6, 4, 0], [3, 6, 0], [4, 6, 0]], // 이미 감은 눈이라 깜빡임이 안 보인다
+      uneasy: [[1, 4, 0], [2, 4, 0], [5, 3, 0], [6, 3, 1], [5, 4, 0], [6, 4, 1], [3, 6, 0], [4, 6, 0], ...FSW], // 한쪽만 실눈
+      glance: [[1, 4, 0], [2, 4, 0], [5, 3, 0], [6, 3, 1], [5, 4, 1], [6, 4, 1], [3, 6, 0], [4, 6, 0], ...FSW],
+      scared: [...FW, [3, 6, 0], [4, 6, 0]], // 눈만 번쩍, 입은 그대로
+      ouch: [[1, 3, 0], [2, 3, 0], [5, 3, 0], [6, 3, 0], [3, 6, 0], [4, 6, 0]] },
+    tough: { calm: FACES.calm,
+      smug: [[1, 2, 0], [2, 3, 0], [6, 2, 0], [5, 3, 0], [1, 4, 1], [2, 4, 0], [5, 4, 0], [6, 4, 1], [2, 6, 0], [3, 6, 1], [4, 6, 1], [5, 6, 0]],
+      roll: [[1, 1, 0], [2, 2, 0], [6, 1, 0], [5, 2, 0], [1, 4, 1], [2, 4, 0], [5, 4, 0], [6, 4, 1], [2, 6, 0], [3, 6, 1], [4, 6, 1], [5, 6, 0]],
+      blink: [[1, 2, 0], [2, 3, 0], [6, 2, 0], [5, 3, 0], [1, 4, 0], [2, 4, 0], [5, 4, 0], [6, 4, 0], [2, 6, 0], [3, 6, 1], [4, 6, 1], [5, 6, 0]],
+      uneasy: [[1, 2, 0], [2, 2, 0], [5, 2, 0], [6, 2, 0], [1, 3, 0], [2, 3, 1], [1, 4, 0], [2, 4, 1], [5, 3, 0], [6, 3, 1], [5, 4, 0], [6, 4, 1], [3, 6, 0], [4, 6, 0], ...FSW], // 눈썹이 펴진다
+      glance: [[1, 2, 0], [2, 2, 0], [5, 2, 0], [6, 2, 0], [1, 3, 0], [2, 3, 1], [1, 4, 1], [2, 4, 1], [5, 3, 0], [6, 3, 1], [5, 4, 1], [6, 4, 1], [3, 6, 0], [4, 6, 0], ...FSW],
+      scared: [[1, 1, 0], [6, 1, 0], ...FW, [3, 5, 0], [4, 5, 0], [3, 6, 0], [4, 6, 0]], // 눈썹이 위로 날아간다
+      ouch: [[1, 2, 0], [2, 3, 0], [6, 2, 0], [5, 3, 0], [1, 4, 0], [2, 4, 0], [5, 4, 0], [6, 4, 0], [3, 6, 0], [4, 6, 0]] } };
+  const FACE_FREE = ['side', 'dot'], FACE_SUP = ['tease', 'meh', 'tough'], FACE_KEYS = [...FACE_FREE, ...FACE_SUP];
+  // 얼굴 글: label MENU 줄 제목 / sup 서포터 창 목록 줄 / freeF·freeFP·whereF 서포터 창 글(SUP_STR의 free·freeP·where에 '얼굴'을 넣은 것. 켜지기 전에는 SUP_STR 글 그대로 나온다) / 나머지는 얼굴 단추를 읽어 주는 말(화면에는 안 보임)
+  const FACE_STR = {
+    ko: {"label": "얼굴", "sup": "큐브 얼굴", "freeF": "안 사도, 하는 일과 확인증 공유는 똑같아. 더해지는 건 색, 얼굴, 부수는 모형, 네 사진·영상이야.", "freeFP": "안 사도, 하는 일과 확인증 공유는 똑같아. 더해지는 건 색, 얼굴, 부수는 모형, 네 사진·영상, 큐브 소품이야.", "whereF": "색과 얼굴, 모형은 MENU에서, 사진\u2060·\u2060영상은 확인증에서 골라.", "side": "곁눈질", "dot": "점눈", "tease": "메롱", "meh": "시큰둥", "tough": "센 척"},
+    en: {"label": "Face", "sup": "Cube faces", "freeF": "Everything you do, and sharing your proof card, stays free. This adds colors, faces, break styles, and your own photos and videos.", "freeFP": "Everything you do, and sharing your proof card, stays free. This adds colors, faces, break styles, your own photos and videos, and cube props.", "whereF": "Pick colors, faces, and break styles in MENU. Add photos and videos on your proof card.", "side": "Side-eye", "dot": "Dot eyes", "tease": "Tongue out", "meh": "Unbothered", "tough": "Tough act"},
+    ja: {"label": "顔", "sup": "キューブの顔", "freeF": "買わなくても、遊べる内容とや\u2060っ\u2060た\u2060証\u2060のシェアは同\u2060じ。増\u2060え\u2060る\u2060の\u2060は色、顔、壊\u2060し\u2060方、自\u2060分\u2060の写\u2060真\u2060と動\u2060画。", "freeFP": "買わなくても、遊べる内容とや\u2060っ\u2060た\u2060証\u2060のシェアは同\u2060じ。増\u2060え\u2060る\u2060の\u2060は色、顔、壊\u2060し\u2060方、自\u2060分\u2060の写\u2060真\u2060と動\u2060画、キューブの小\u2060物。", "whereF": "色と顔、壊し方はMENUで、写真と動画はやった証で選べるよ。", "side": "横目", "dot": "点の目", "tease": "あっかんべー", "meh": "しらけ顔", "tough": "強がり"},
+    'zh-Hans': {"label": "表情", "sup": "方块表情", "freeF": "不买也能照常玩，证明卡也能照常分享。多出来的是颜色、表情、砸法，还有你自己的照片和视频。", "freeFP": "不买也能照常玩，证明卡也能照常分享。多出来的是颜色、表情、砸法、你自己的照片和视频，还有方块小道具。", "whereF": "颜色、表情和砸法在MENU里选，照片和视频在证明卡里加。", "side": "斜眼看", "dot": "豆豆眼", "tease": "吐舌头", "meh": "爱理不理", "tough": "装凶"},
+    'zh-Hant': {"label": "表情", "sup": "方塊表情", "freeF": "不買也能照常玩，證明卡也能照常分享。多出來的是顏色、表情、砸法，還有你自己的照片和影片。", "freeFP": "不買也能照常玩，證明卡也能照常分享。多出來的是顏色、表情、砸法、你自己的照片和影片，還有方塊小道具。", "whereF": "顏色、表情和砸法在 MENU 裡選，照片和影片在證明卡裡加。", "side": "斜眼看", "dot": "豆豆眼", "tease": "吐舌頭", "meh": "愛理不理", "tough": "裝兇"},
+    es: {"label": "Cara", "sup": "Caras del cubo", "freeF": "Todo lo que haces y compartir tu prueba sigue gratis. Lo extra: colores, caras, formas de romper y tus propias fotos y videos.", "freeFP": "Todo lo que haces y compartir tu prueba sigue gratis. Lo extra: colores, caras, formas de romper, tus propias fotos y videos, y accesorios del cubo.", "whereF": "Elige colores, caras y formas de romper en MENU. Añade fotos y videos en tu prueba.", "side": "Mirada de reojo", "dot": "Ojos de punto", "tease": "Lengua afuera", "meh": "Indiferente", "tough": "Cara de rudo"},
+    'pt-BR': {"label": "Rosto", "sup": "Rostos do cubo", "freeF": "Tudo o que você faz e compartilhar sua prova continua grátis. O extra: cores, rostos, jeitos de quebrar e suas próprias fotos e vídeos.", "freeFP": "Tudo o que você faz e compartilhar sua prova continua grátis. O extra: cores, rostos, jeitos de quebrar, suas próprias fotos e vídeos e acessórios do cubo.", "whereF": "Escolhe cores, rostos e jeitos de quebrar no MENU. Põe fotos e vídeos na sua prova.", "side": "Olhar de lado", "dot": "Olhos de pontinho", "tease": "Língua de fora", "meh": "Indiferente", "tough": "Cara de durão"},
+    de: {"label": "Gesicht", "sup": "Würfel-Gesichter", "freeF": "Alles, was du machst, und das Teilen vom Beweis bleiben gratis. Dazu kommen Farben, Gesichter, Effekte und deine eigenen Fotos und Videos.", "freeFP": "Alles, was du machst, und das Teilen vom Beweis bleiben gratis. Dazu kommen Farben, Gesichter, Effekte, deine eigenen Fotos und Videos und Würfel-Accessoires.", "whereF": "Farben, Gesichter und Effekte wählst du im MENU, Fotos und Videos im Beweis.", "side": "Seitenblick", "dot": "Punktaugen", "tease": "Zunge raus", "meh": "Unbeeindruckt", "tough": "Macht auf hart"},
+    fr: {"label": "Visage", "sup": "Visages du cube", "freeF": "Tout ce que tu fais, et partager ta preuve, reste gratuit. En plus\u00a0: des couleurs, des visages, des façons de casser et tes propres photos et vidéos.", "freeFP": "Tout ce que tu fais, et partager ta preuve, reste gratuit. En plus\u00a0: des couleurs, des visages, des façons de casser, tes propres photos et vidéos et les accessoires du cube.", "whereF": "Choisis couleurs, visages et façons de casser dans MENU. Ajoute photos et vidéos sur ta preuve.", "side": "Regard en coin", "dot": "Yeux en points", "tease": "Langue tirée", "meh": "Blasé", "tough": "Faux dur"},
+    id: {"label": "Wajah", "sup": "Wajah kubus", "freeF": "Semua yang kamu lakukan dan membagikan bukti tetap gratis. Tambahannya: warna, wajah, cara pecah, serta foto dan videomu sendiri.", "freeFP": "Semua yang kamu lakukan dan membagikan bukti tetap gratis. Tambahannya: warna, wajah, cara pecah, foto dan videomu sendiri, dan aksesori kubus.", "whereF": "Pilih warna, wajah, dan cara pecah di MENU. Foto dan video ditambahkan di bukti.", "side": "Lirikan", "dot": "Mata titik", "tease": "Menjulurkan lidah", "meh": "Cuek", "tough": "Sok galak"} };
+  const faceT = () => FACE_STR[LANG] || FACE_STR.en;
+  let facePick = null, faceKey = 'side';
+  try { const f = localStorage.getItem('bf-face'); if (FACE_KEYS.includes(f)) faceKey = f; } catch (e) {}
+  // 하던 판에서는 0시를 넘겨도 안 켜진다(새 얼굴과 같은 규칙)
+  const faceOn = () => { const nf = newFace(); if (facePick === null || !['fear', 'timer', 'armed', 'frozen'].includes(state)) facePick = SFACE_TEST || Date.now() >= SFACE_AT; return nf && facePick; };
+  const faceCan = k => FACE_FREE.includes(k) || FACE_SUP.includes(k) && canUse('face', k, SFACE_DEF);
+  const faceBase = () => newFace() ? 'side' : 'dot'; // 고르기가 꺼져 있을 때의 얼굴. 옛 기록(얼굴 칸이 없는 기록)도 이 얼굴이다
+  const facePicked = () => faceOn() && faceCan(faceKey) ? faceKey : faceBase(); // 고른 얼굴(MENU에 눌린 칸)
+  const faceNow = () => tasteFace() || facePicked(); // 지금 큐브의 얼굴. 얼굴 맛보기 판에서는 그 판만 서포터 얼굴(아래 '맛보기 한 판')
+  function renderFaces() { // MENU의 얼굴 줄. 꺼져 있으면 줄이 없다
+    if (!FACE_UP) return; const on = faceOn(); $('faceLbl').hidden = $('faces').hidden = !on; if (!on) { $('faces').innerHTML = ''; return; }
+    const t = faceT(), cur = facePicked(); $('faceLbl').textContent = t.label;
+    $('faces').innerHTML = FACE_KEYS.filter(k => faceCan(k) || PAY()).map(k => { const lock = !faceCan(k); // 결제를 못 하는 곳(웹)에서는 서포터 얼굴 칸을 보이지 않는다
+      return `<button type="button" class="facec${lock ? ' lock' : ''}" data-act="${lock ? 'sup' : 'facePick'}" data-k="${k}"${lock ? '' : ` aria-pressed="${k === cur}"`} aria-label="${esc((lock ? 'SUPPORTER: ' : '') + t[k])}">${cubeIcon('smug', 36, '', '', k)}</button>`; }).join('');
+  }
+  function pickFace(k) { if (!faceOn() || !faceCan(k)) return; faceKey = k; try { localStorage.setItem('bf-face', k); } catch (e) {} renderFaces(); const f = $('faces').querySelector(`[data-k="${k}"]`); if (f) f.focus({ preventScroll: true }); }
+  FACE_UP = true; $('gear').addEventListener('click', renderFaces);
+  const fcOf = r => faceOn() && r && FACE_KEYS.includes(r.fc) ? r.fc : faceBase(); // 기록의 얼굴: 그 판에 쓴 얼굴 그대로(소품·변장과 같은 규칙). 서포터를 그만둬도 남는다
+  // ---------- 맛보기 한 판 (2027-01-02에 만듦, plan/analysis/2027-01-02-taste/README.md) ----------
+  // **꺼져 있다. 켜는 날 TASTE_FROM에 날짜 하나만 넣는다(예: '2027-01-13'). 폰 날짜로 그날 0시부터 켜진다.** 비우면 꺼진다.
+  // 미리 보기: 주소 끝에 ?taste=1 (판 번호는 그대로 센다) / ?taste=fx, ?taste=face (다음 판에 바로. 이미 본 것도 다시 나온다). 미리 보기도 결제할 수 있는 폰의 안 산 사람에게만 나온다
+  // 무엇: 서포터를 안 산 사람은 서포터 모형을 자기 판에서 볼 길이 없었다(MENU에 안 보임). 정해진 판에서 서포터 것이 하나씩, 평생 한 번만 저절로 나온다(저장 키 bf-taste).
+  //   모형 맛보기: 6번째 판부터 첫 '빈 판'에 큐브가 서포터 모형(로켓)으로 부서진다 / 얼굴 맛보기: 14번째 판부터 첫 빈 판에 큐브가 서포터 얼굴(메롱)로 나온다.
+  //   부순 직후 CLEAR! 아래에 한 줄로 사실만 알리고 그 화면이 1.6초 더 머문다. 창·단추·알림 띠·값은 없다. 다음 판은 평소대로이고 아무 말도 없다
+  // 누구: 결제할 수 있는 폰(PAY)에서 그것을 아직 못 쓰는 사람만. 저장이 안 되는 폰에서는 안 한다(되풀이해 나오면 재촉이 된다)
+  // 빈 판: 별자리가 완성되는 판(3·7·12·18…), 새 무료 모양이 먼저 나오는 판(4·8·13·19…), 10·20·30번째 판(틀이 모두 열리는 확인증·결산), 무거운 말 안내가 뜬 판, '이미 해치운 일', 도전장이 아닌 판.
+  //   5번째는 평점 창이 있어 6번째부터다. 두 맛보기 사이는 네 판 이상 띄운다(6 → 10번째 확인증 → 14: 서포터 것이 네 판에 한 번꼴)
+  // 모형: 움직임 줄이기를 켠 폰에서는 미룬다(그 폰은 모형 대신 평소 파편이 나온다). 오늘의 큐브 변장 판에서도 나온다(하루 한 판만 하는 사람은 늘 변장 판이다)
+  // 얼굴: 얼굴 고르기(SFACE_FROM)가 켜진 뒤, 모형 맛보기를 본 뒤에만(움직임 줄이기 폰은 바로). 변장 판과 선글라스 쓴 큐브는 미룬다(얼굴이 가려진다). 큐브가 홈에서 한마디 하고, 그 판의 얼굴은 기록에 남는다(카드·확인증)
+  const TASTE_FROM = '', TASTE_TEST = (location.search.match(/[?&]taste=(1|fx|face)(&|$)/) || [])[1] || '';
+  const TASTE_AT = (([y, m, d]) => new Date(+y, m - 1, +d).getTime())(TASTE_FROM.split('-')); // 그 날 0시(폰 시각). 비었거나 날짜가 아니면 NaN이라 켜지지 않는다
+  const TASTE_N = { fx: 6, face: 14 }, TASTE_GAP = 4, TASTE_FX = 'rocket', TASTE_FACE = 'tease', TASTE_HOLD = 1.6; // 몇 번째 판부터 / 두 맛보기 사이 판 수 / 보여 줄 모형·얼굴 / 한 줄을 읽을 초
+  // 맛보기 글: fx·face 부순 직후 한 줄({name} = 모형 이름) / say 얼굴 맛보기 판의 홈에서 큐브가 하는 말. **문구는 승인 전(서포터를 알리는 새 방식)**
+  const TASTE_STR = {
+    ko: { fx: "방금 건 서포터 모형 '{name}'{iya}.", face: '방금 얼굴은 서포터 얼굴이야.', say: '이 얼굴 어때. …빌린 거야.' }, // {iya}: 이름 끝에 받침이 있으면 '이야', 없으면 '야'
+    en: { fx: 'That was a Supporter break style: {name}.', face: 'That face was a Supporter face.', say: "Like the new face? …It's borrowed." },
+    ja: { fx: '今のはサポーター用の壊し方「{name}」。', face: '今の顔はサポーター用の顔。', say: 'この顔、どう。…借り物だけど。' },
+    'zh-Hans': { fx: '刚才那下是支持者砸法：{name}。', face: '刚才的表情是支持者表情。', say: '这表情怎么样？…借来的。' },
+    'zh-Hant': { fx: '剛才那下是支持者砸法：{name}。', face: '剛才的表情是支持者表情。', say: '這表情怎麼樣？…借來的。' },
+    es: { fx: 'Esa forma de romper es Supporter: {name}.', face: 'Esa cara era una cara Supporter.', say: '¿Qué tal esta cara? …Es prestada.' },
+    'pt-BR': { fx: 'Esse jeito de quebrar é de Apoiador: {name}.', face: 'Esse rosto era um rosto de Apoiador.', say: 'Que tal esse rosto? …É emprestado.' },
+    de: { fx: 'Das war ein Supporter-Effekt: {name}.', face: 'Das war ein Supporter-Gesicht.', say: 'Schickes Gesicht, oder? …Geliehen.' },
+    fr: { fx: 'Cette façon de casser est Supporter\u00a0: {name}.', face: 'Ce visage était un visage Supporter.', say: "Pas mal, ce visage\u00a0? …On me l'a prêté." },
+    id: { fx: 'Tadi itu cara pecah Supporter: {name}.', face: 'Wajah tadi itu wajah Supporter.', say: 'Gimana wajah ini? …Cuma pinjam.' } };
+  const tasteT = () => TASTE_STR[LANG] || TASTE_STR.en;
+  const tasteText = k => { if (k !== 'fx') return k === 'face' ? tasteT().face : ''; const n = (FX_STR[LANG] || FX_STR.en)[TASTE_FX], c = n.charCodeAt(n.length - 1);
+    return tasteT().fx.replace('{name}', n).replace('{iya}', c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이야' : '야'); };
+  let taste = { fx: 0, face: 0 }, tasteUp = null, tasteSaved = null, tasteLine = '', tasteHeld = null, tasteFxRound = false; // 본 판 번호(0 = 아직) / 켜졌나(하던 판에서는 안 바뀜) / 저장이 되나 / 지금 CLEAR! 아래에 보일 한 줄('fx'·'face'·'') / 하던 판이 얼굴 맛보기인가 / 방금 그은 판이 모형 맛보기인가
+  var TASTE_UP = false; // 아래쪽 값들(기록, 별자리, 무거운 말 표시)이 준비된 뒤에 true (FACE_UP과 같은 까닭)
+  try { const o = JSON.parse(localStorage.getItem('bf-taste') || 'null'); if (o && typeof o === 'object') taste = { fx: +o.fx || 0, face: +o.face || 0 }; } catch (e) {}
+  function tasteOn() { if (tasteUp === null || !['fear', 'timer', 'armed', 'frozen'].includes(state)) tasteUp = !!TASTE_TEST || Date.now() >= TASTE_AT; return tasteUp; } // 하던 판에서는 0시를 넘겨도 안 켜진다
+  function tasteKeep() { if (tasteSaved === null) { try { localStorage.setItem('bf-taste', JSON.stringify(taste)); tasteSaved = true; } catch (e) { tasteSaved = false; } } return tasteSaved; } // 나오기 직전에 한 번 써 본다. 꺼져 있는 동안에는 아무것도 안 쓴다
+  function tasteCan(kind) { // 지금 큐브의 판이 그 맛보기 판인가
+    if (!TASTE_UP || !tasteOn() || chal || !PAY() || (TASTE_TEST.length > 1 ? TASTE_TEST !== kind : taste[kind])) return false; // 이미 본 것은 여기서 끝낸다(얼굴 쪽은 프레임마다 불린다)
+    const it = data.items[cur]; if (!it || it.done || roundHeavy) return false;
+    if (kind === 'fx' ? canUse('fx', TASTE_FX, FX[TASTE_FX]) || RM.matches : !faceOn() || faceCan(TASTE_FACE) || disgOf(it) || wearOf(it) === 'shades') return false;
+    if (TASTE_TEST !== kind) {
+      const n = data.broken.length, r = n + 1, other = taste[kind === 'fx' ? 'face' : 'fx'];
+      if (r < TASTE_N[kind] || r % 10 === 0 || consState(r).done !== consState(n).done || consState(n).done !== consState(n - 1).done || BGM.some(b => b.at === r)) return false; // 별자리가 완성되는 판 / 그 바로 다음 판(새 무료 모양이 먼저 나온다. freshBreak는 긋는 순간 지워지므로 기록으로 센다: 판 도중에 안 바뀐다)
+      if (other && Math.abs(r - other) < TASTE_GAP) return false;
+      if (kind === 'face' && !taste.fx && !RM.matches && !canUse('fx', TASTE_FX, FX[TASTE_FX])) return false; // 모형 맛보기가 먼저다(같은 판에 둘이 겹치지 않게)
+    }
+    return tasteKeep();
+  }
+  // 얼굴 맛보기인지는 판이 시작될 때 한 번 정하고 그 판이 끝날 때까지 다시 따지지 않는다(도중에 조건이 바뀌어도 얼굴이 중간에 안 바뀌고, 보인 얼굴과 기록·한 줄이 어긋나지 않는다)
+  function tasteFace() { if (!TASTE_UP) return ''; if (!['fear', 'timer', 'armed', 'frozen'].includes(state)) { tasteHeld = null; return tasteCan('face') ? TASTE_FACE : ''; } if (tasteHeld === null) tasteHeld = tasteCan('face'); return tasteHeld ? TASTE_FACE : ''; }
+  function tasteMark(kind) { taste[kind] = data.broken.length + 1; tasteLine = kind; try { localStorage.setItem('bf-taste', JSON.stringify(taste)); } catch (e) {} } // 부수는 순간에 적는다(아직 기록에 넣기 전이라 +1이 이번 판 번호)
   // 허세 소품(2026-12-13): 큐브가 더 세 보이려고 스스로 걸친다. 얼굴 넷은 그대로이고, 부수면 소품 칸도 파편으로 같이 날아간다.
   // shades 선글라스: 큰소리칠 때는 눈을 가리고, 겁먹거나 맞으면 이마로 밀려 올라가 눈이 드러난다 / crown 왕관: 윗면 뒤쪽에 얹힌다
   const PROPS = ['crown', 'shades'], PK = '#0b0612', PG = '#aab0c8';
@@ -1983,9 +2158,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const DISG_FROM = new Date(2026, 11, 30);
   const DISG_DAY = { '2026-11-25': ['gift', 'socks'] }; // 하루짜리(연-월(0부터)-일). 크리스마스 선물 상자 → 양말: SNS 12-24 퀴즈와 짝. 차례(DISG)에는 안 낀다
   const DISG_ALL = [...DISG, ...Object.values(DISG_DAY)];
-  function blockCells(c, s, mood, prop, skin) {
-    const K = SKINS[skin];
-    const face = mood && FACES[mood], fm = face ? new Map(face.map(([x, y, w]) => [x + y * BN, w])) : null;
+  function blockCells(c, s, mood, prop, skin, fk) { // fk: 얼굴 벌(FACE_SETS의 이름). 비우면 지금 고른 얼굴
+    const K = SKINS[skin]; if (!FACE_SETS[fk]) fk = faceNow();
+    const FT = FACE_SETS[fk], face = mood && (FT[mood] || FT[mood === 'roll' ? 'smug' : mood === 'glance' ? 'uneasy' : mood]), fm = face ? new Map(face.map(([x, y, w]) => [x + y * BN, w])) : null;
+    if (fm && drip && fk !== 'dot' && (mood === 'uneasy' || mood === 'glance')) { fm.delete(7 + BN); fm.delete(7 + 2 * BN); for (const [x, y, w] of SWEAT[drip]) fm.set(x + y * BN, w); }
     if (fm && prop === 'shades') {
       const up = mood === 'scared' || mood === 'ouch';
       if (!up) for (const k of [2 + 3 * BN, 2 + 4 * BN, 5 + 3 * BN, 5 + 4 * BN]) fm.delete(k); // 가려진 눈
@@ -2011,7 +2187,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (K && K.ex) for (const [x, y, color] of K.ex) cells.push({ x: x0 + x * u, y: y0 + y * u, color, d: -1 });
     const hull = [[x0, y0], [x0 + DP * u, y0 - DP * u], [x0 + (BN + DP) * u, y0 - DP * u], [x0 + (BN + DP) * u, y0 + (BN - DP) * u],
       [x0 + BN * u, y0 + BN * u], [x0, y0 + BN * u]];
-    return { cells, u, hull, center: c };
+    return { cells, u, hull, center: c, fk };
   }
   // white: 맞는 순간 전체가 하얗게 / edge: 테두리 색 / shine: 정면을 대각선으로 지나가는 반짝임 줄 번호
   // rings: 걱정 고리 수(예상 점수가 높을수록 많다). 큐브 둘레에 겹겹이 그린다
@@ -2055,8 +2231,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // ---------- 상태 ----------
   // input → home → fear(미룬 기간) → timer → armed → frozen → broken(여기서 완료 저장) → (after: 손댐·끝냄을 안 눌렀을 때만) → result → home|input
   let state = 'title';
-  let cur = 0, spawnT = nowS(), timerEnd = 0, timerDone = false, phrase = '', confirmDel = false;
-  let sayHome = '', sayOnce = ''; // 홈 화면에서 큐브가 하는 말 / '다음에 할래' 바로 뒤 한 번만 하는 말
+  let cur = 0, spawnT = nowS(), timerEnd = 0, timerDone = false, phrase = '', pastSay = false, confirmDel = false;
+  let sayHome = '', sayOnce = '', sayFixed = false; // 홈 화면에서 큐브가 하는 말 / '다음에 할래' 바로 뒤 한 번만 하는 말 / 지금 홈의 말이 그 한 번짜리인가(얼굴 맛보기 말로 덮지 않는다)
   // 꼬리 내리는 뒷말(' …' 뒤)은 줄을 바꿔 한 박자 늦게 보인다
   const sayInner = t => { const i = t.indexOf('…'); return i < 1 ? esc(t) : `${esc(t.slice(0, i).trim())}<span class="beat">${esc(t.slice(i))}</span>`; };
   const sayHTML = t => `<div class="say" id="say">${sayInner(t)}</div>`;
@@ -2068,11 +2244,33 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const HITS = 3;
   // 해 본 만큼 금이 간다 (2026-12-30): 고른 시간(시간 없이는 3분)을 다 채우면 한 번 톡 쳐도 깨지고, 반을 넘기면 두 번, 안 했으면 세 번. 크게 그으면 언제나 한 방.
   // 전에는 하고 온 판과 안 하고 바로 누른 판이 똑같이 깨져서, 해 본 것이 화면 어디에도 남지 않았다. '이미 해치운 일'은 다 한 일이라 처음부터 금투성이다
-  const warm = () => { const it = data.items[cur]; if (!it || chal) return 0; if (it.done) return 1; const s = elS || (t0 ? (Date.now() - t0) / 1000 : 0); return Math.max(0, Math.min(1, s / ((timerMin || 3) * 60))); };
+  const warm = () => { const it = data.items[cur]; if (!it || chal) return 0; if (it.done || dtK === 'd' && burstOn()) return 1; const s = elS || (t0 ? (Date.now() - t0) / 1000 : 0); return Math.max(0, Math.min(1, s / ((timerMin || 3) * 60))); };
   const hitsNeed = () => { const w = warm(); return w >= 1 ? 1 : w >= 0.5 ? 2 : HITS; };
+  // ---------- 시간만큼 크게 터짐 (2027-01-02에 만듦) ----------
+  // **새 얼굴과 같은 날 켜진다(2027-01-03에 내는 판부터): FACE_FROM의 날짜를 함께 쓴다. 따로 켜려면 BURST_FROM에 날짜를 직접 적고(예: '2027-01-07'), 이것만 끄려면 ''로 둔다.** 미리 보기: 주소 끝에 ?burst=1
+  // 정한 시간을 다 채우고 부수면 크게, 절반쯤이면 지금과 똑같이, 안 하고 바로 부수면 작게 끝난다. 맞는 횟수·무게(1~10)와는 상관없고, 꾸짖는 말도 없다. 시간 없이 하는 판은 금과 같은 3분이 기준이다
+  // '다 끝냈어'를 누른 판은 시간과 상관없이 다 한 일로 친다(2027-01-03, 01-02 "손만 대도 미룬 일 한 것과 같은 큐브 파괴, 논리가 안 맞잖아"): 금이 다 가고, 한 번에 깨지고, 가장 크게 터진다.
+  // '손만 댔어'와 단추 없이 바로 그은 판은 해 본 시간만큼이다. 켜지기 전에는 두 단추가 전처럼 똑같이 깨진다
+  // 세기 L = warm() × 2 (0 작게 ~ 1 지금 그대로 ~ 2 크게). 꺼져 있거나 도전장이면 늘 1이라 아무것도 안 달라진다. 기록이 하나도 없는 첫 판은 1 아래로 안 내려간다(처음 온 사람의 첫 터짐이 스토어 그림보다 작아지지 않게)
+  // 달라지는 것: 파편 속도·조각 수·머무는 시간, 멈칫, 흔들림, 섬광, 불꽃, 고리, 소리, 진동. 절반을 넘기면 뒤따라 터지는 작은 펑(다 채우면 넷)과 낮은 쿵이 붙고, 다 채우면 고리가 한 겹 더 나온다
+  // 해 본 시간이 남긴 금은 터지기 직전에 빛나고, 금 칸의 파편은 노랗게 날아간다(전에는 바탕과 같은 색이라 안 보였다). 서포터 파괴 모형은 함께 쓰는 부분(멈칫·흔들림·섬광·불꽃·고리·뒤따르는 펑)만 달라진다
+  const BURST_FROM = FACE_FROM, BURST_TEST = /[?&]burst=1(&|$)/.test(location.search);
+  const BURST_AT = (([y, m, d]) => new Date(+y, m - 1, +d).getTime())(BURST_FROM.split('-')); // 그 날 0시(폰 시각). 비었거나 날짜가 아니면 NaN이라 켜지지 않는다
+  const burstOn = () => BURST_TEST || Date.now() >= BURST_AT;
+  const burstOf = () => !burstOn() || chal ? 1 : Math.max(data.broken.length ? 0 : 1, warm() * 2);
+  const bk = (L, lo, hi) => L < 1 ? lo + (1 - lo) * L : 1 + (hi - 1) * (L - 1); // 작게 lo배 ~ 지금 1배 ~ 크게 hi배
+  const stopK = () => cut && cut.L !== undefined ? bk(cut.L, 0.6, 1.5) : 1; // 멈칫(히트 스톱)이 늘고 주는 배수
+  let shakeK = 1, flashK = 1, pops = [], blasts = []; // 이번 터짐의 흔들림·섬광 배수, 뒤따라 터질 펑 [{ t, x, y, s, i, soft }], 그리고 있는 네모 폭발 [{ x, y, t, s }]
   const CRACK = [[6, 0], [6, 1], [7, 2], [1, 7], [1, 6], [0, 5], [6, 2], [7, 3], [3, 0], [3, 1], [1, 5], [4, 2], [7, 6], [6, 6], [6, 7], [0, 1], [1, 1], [3, 7]]; // 정면의 [칸 x, 칸 y]. 눈·입 자리는 비켜 간다
+  // 새 얼굴은 눈이 1·2, 5·6칸까지 나와서 옛 금 자리가 눈 위·눈동자 아래·입 옆으로 이어져 얼굴이 무너졌다(타이머 절반 뒤와 부수기 직전). 새 얼굴의 금은 눈·입의 어두운 칸에 옆으로도 대각선으로도 안 닿는 자리만 간다: 윗두 줄, 오른쪽 모서리, 아래 두 귀퉁이 (2027-01-02)
+  const CRACK2 = [[6, 0], [7, 1], [1, 7], [0, 6], [3, 0], [4, 1], [1, 6], [0, 0], [7, 2], [7, 3], [0, 1], [7, 4], [4, 0], [7, 6], [7, 7], [0, 7]]; // 앞의 여덟 칸은 큰소리 얼굴(공유 영상에서 절반까지)의 눈꺼풀·입꼬리에도 안 닿는다
+  // 서포터 얼굴의 금 자리(2027-01-02): 같은 규칙으로 얼굴마다 맞췄다. 시큰둥은 새 기본 얼굴의 자리가 그대로 맞는다. 메롱은 입이 넓어 아래 왼쪽 두 칸을 뒤로 돌렸고, 센 척은 눈썹이 윗줄까지 올라가 갈 수 있는 칸이 열둘뿐이다
+  const FACE_CRACK = { side: CRACK2, dot: CRACK, meh: CRACK2,
+    tease: [[6, 0], [7, 1], [0, 7], [0, 6], [3, 0], [4, 1], [7, 7], [0, 0], [7, 2], [7, 3], [0, 1], [7, 4], [4, 0], [7, 6], [1, 7], [1, 6]],
+    tough: [[3, 0], [7, 7], [0, 7], [4, 0], [0, 6], [7, 6], [7, 4], [1, 7], [7, 5], [6, 7], [1, 6], [6, 6]] };
   function crackUp(b, w) {
-    for (const [i, j] of CRACK.slice(0, Math.floor(w * CRACK.length))) { const q = b.cells[DP * (2 * BN - 1) + j * BN + i]; if (q && q.d >= 0) { q.color = '#0b0612'; q.d = -1; } }
+    const L = FACE_CRACK[b.fk] || (newFace() ? CRACK2 : CRACK);
+    for (const [i, j] of L.slice(0, Math.floor(w * L.length))) { const q = b.cells[DP * (2 * BN - 1) + j * BN + i]; if (q && q.d >= 0) { q.color = '#0b0612'; q.d = -1; q.ck = 1; } } // ck: 금 칸 표시(선글라스도 같은 색이라 색으로는 못 가린다)
     return b;
   }
   let dmg = null; // { n: 맞은 횟수, holes: 떨어져 나간 칸 번호, t: 마지막으로 맞은 때, dir: 밀리는 방향 }
@@ -2106,7 +2304,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   })();
   function setRun(r) { data.run = r; persist(); }
 
-  // 뒤로가기(안드로이드): 열린 창 닫기 → 진행 단계 그만두기 → 홈 → 앱 나가기. 어느 화면에서도 헛돌거나 갇히지 않게 한다 (2026-12-11)
+  // 뒤로가기(안드로이드): 열린 창 닫기 → 하던 판의 앞 화면(한 화면씩) → 홈 → 앱 나가기. 어느 화면에서도 헛돌거나 갇히지 않게 한다 (2026-12-11)
   // 도전장 링크로 열렸으면 값을 꺼내 두고 주소에서 바로 지운다. 아래 ensureHist()가 뒤로가기 칸을 넣기 전이어야 뒤 칸에 값이 남지 않는다(남으면 뒤로가기 때 또 뜬다)
   const HASH0 = location.hash; if (/^#c=/.test(HASH0)) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
   // 뒤로가기 칸은 겹마다 하나씩, 누른 그때 넣는다(2026-12-30). 전에는 한 칸만 두고 뒤로가기를 받을 때마다 다시 넣었는데, 크롬은 손으로 누르지 않고 넣은 칸을 건너뛴다.
@@ -2120,7 +2318,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 부서지는 1~3초 동안의 뒤로가기는 아무것도 닫지 않으므로 흘려보낼 칸을 둘 더 둔다(brkBack: 그사이 쓴 칸). 도전장은 돌아갈 화면의 겹도 센다
   let brkBack = 0;
   const breaking = () => state === 'frozen' || state === 'broken';
-  const layers = s => (!BASE[s] || s === 'input' && data.items.length > 0 ? 1 : 0) + (s === 'after' ? 1 : 0);
+  // 하는 판에서는 한 화면씩 돌아간다 (2027-01-03에 내는 판부터): 장전(READY?) → 해 보는 화면 → 무게 찍기 → 큐브 화면. 전에는 셋 다 곧장 큐브 화면으로 가서 하던 판이 날아갔다.
+  // 돌아가도 시계와 해 본 시간은 그대로 흐른다. 그래서 해 보는 화면은 두 겹, 장전은 세 겹이다. 칸은 앞으로 갈 때 누른 그 손에서 하나씩 들어가고, 뒤로가기를 받을 때는 넣지 않는다(위 12-30 규칙).
+  // '이미 해치운 일'(시계 없이 바로 장전)은 돌아갈 앞 화면이 없어 전처럼 한 겹이다
+  const stepBack = () => { const it = data.items[cur]; return !!it && !it.done && t0 > 0 && !!data.run && data.run.itemId === it.id; };
+  let reweigh = false; // 뒤로가기로 해 보는 화면에서 무게 찍기로 돌아와 있다: 다시 찍어도 시계를 새로 돌리지 않는다. 큐브 화면·적기·처음 화면으로 나가면 꺼진다(go)
+  const layers = s => (s === 'timer' ? (stepBack() ? 2 : 1) : s === 'armed' ? (stepBack() ? 3 : 1) : !BASE[s] || s === 'input' && data.items.length > 0 ? 1 : 0) + (s === 'after' ? 1 : 0);
   const histNeed = () => (chal ? 1 + layers(chal.back) : layers(state) + (breaking() ? 1 : 0)) + (breaking() ? Math.max(0, 2 - brkBack) : 0)
     + ($('modal').hidden ? 0 : 1 + ($('supMark') && supBack ? 1 : 0) + (certZoom() ? 1 : 0)) + ($('panel').hidden ? 0 : 1);
   function ensureHist() { if (histSkip) return; for (const k = histNeed(); histN < k;) { try { history.pushState({ bf: histN + 1 }, ''); histN++; } catch (e) { return; } } }
@@ -2138,12 +2341,15 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function resultDone() { spawnT = nowS(); cur = 0; go(LAB ? 'title' : data.items.length ? 'home' : 'input'); swapNew(); } // 하루 한 판(LAB): 오늘 판이 끝났으니 다음 일을 묻지 않고 처음 화면으로 돌아가 닫는다
   window.addEventListener('popstate', () => {
     if (/^#c=/.test(location.hash)) return; // 열린 앱에 도전장 링크가 들어온 것이지 뒤로가기가 아니다(hashchange가 받는다)
-    histN = histAt();
+    const histWas = histN; histN = histAt();
     if (histSkip) { clearTimeout(histSkip); histSkip = 0; syncHist(); return; } // 우리가 비운 칸: 아무것도 닫지 않는다
+    if (histN > histWas) { syncHist(); return; } // 브라우저의 '앞으로 가기': 뒤로가기가 아니니 아무것도 닫지 않고, 앞선 칸만 도로 비운다. 한 화면씩 돌아가게 한 뒤로는 무게 찍기에 앞쪽 칸이 남아, '앞으로'를 누르면 하던 판이 끝났다(2027-01-03). 안드로이드 앱에는 '앞으로'가 없다
     if (!$('panel').hidden) $('panel').hidden = true; // 뒤로가기: 열린 메뉴부터 닫는다
     else if (certZoom()) { const v = $('certPv'); v.classList.remove('big'); v.setAttribute('aria-expanded', 'false'); } // 크게 본 확인증은 원래 크기로
     else if (!$('modal').hidden && $('supMark') && supBack) openCert(...supBack); // 확인증에서 연 서포터 창은 '닫기'와 똑같이 그 확인증으로
     else if (!$('modal').hidden) closeModal();
+    else if (state === 'armed' && stepBack()) { dtK = ''; elS = null; setRun(runOf('timer', data.items[cur])); go('timer'); } // 장전 → 해 보는 화면: 누른 단추만 무르고 시계는 그대로
+    else if (state === 'timer' && stepBack()) { go('fear'); reweigh = true; } // 해 보는 화면 → 무게 찍기: 하던 판은 살아 있다(다시 찍으면 시계가 이어진다)
     else if (state === 'fear' || state === 'timer' || state === 'armed') {
       // '이미 한 일'로 적은 것은 부수지 않고 나가면 지운다 (할 일 목록에 남아 3개 한도를 넘기지 않게)
       const it = data.items[cur];
@@ -2186,18 +2392,30 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const FOCUS_AT = { title: '#bottom .start', home: '#label', fear: '#bottom .q', timer: '#label', armed: '[data-act="breakBtn"]', after: '#bottom .q', result: '#mid .big', guess: '#top .q', reveal: '#mid .big', sky: '#top > :first-child', input: '#mid .q' };
   function focusEl(el) { if (!el) return false; try { if (!el.matches('button, a[href], input, select, [tabindex]')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } catch (e) {} return document.activeElement === el; }
   function focusScreen(s) {
-    if (s === 'broken') { srSay('CLEAR!'); return; }
+    if (s === 'broken') { srSay('CLEAR!' + (tasteLine && !(fxRun && !fxRun.boomed) ? ' ' + tasteText(tasteLine) : '')); return; } // 모형 맛보기의 한 줄은 '쾅' 때 읽는다(boom)
     if (!$('modal').hidden || !$('panel').hidden) return;
     if (s === 'input' && !(showHints && inputMode !== 'done')) return; // 입력 칸이 곧 초점을 받는다(render)
     const sel = FOCUS_AT[s]; if (sel) focusEl(document.querySelector(sel));
   }
+  const homeSay = () => disgSay(data.items[cur]) || (NY() ? tr('say_ny', { y: NY() }) : propSay(data.items[cur]) || tr(todayCount() > 0 || Math.random() < 0.5 ? 'say_home1' : 'say_home2'));
   function go(s) {
     if (state === 'result' && s !== 'result') maybeReview(afterResult ? 350 + afterResult.ms + 700 : 900);
     if (state === 'result' && s !== 'result' && afterResult) { const a = afterResult; afterResult = null; setTimeout(() => { toast(a.msg, a.ms); sndCombo(); }, 350); }
     if (mixDue && BASE[s]) mixRoll(); // 섞기: 판이 끝난 뒤 처음 화면·큐브 화면으로 나올 때 다음 색으로
-    if (s === 'home' && state !== 'home') sayHome = sayOnce || disgSay(data.items[cur]) || (NY() ? tr('say_ny', { y: NY() }) : propSay(data.items[cur]) || tr(todayCount() > 0 || Math.random() < 0.5 ? 'say_home1' : 'say_home2')); sayOnce = '';
+    if (s === 'home' && state !== 'home') { sayHome = sayOnce || homeSay(); sayFixed = !!sayOnce; } sayOnce = '';
     if (chal && s !== 'guess' && s !== 'frozen' && s !== 'reveal') chal = null; // 도전장 화면을 어떤 길로 떠나도 평소 판에 남지 않게
-    state = s; stateT = nowS(); if (s !== 'home') confirmDel = false; if (s === 'frozen') brkBack = 0; syncHist(); render(); focusScreen(s); }
+    if (s !== 'broken') tasteLine = ''; // 맛보기 한 줄은 부순 직후 화면에서만
+    if (BASE[s] || s === 'timer') reweigh = false;
+    state = s; stateT = nowS(); if (s !== 'home') confirmDel = false; if (s === 'frozen') brkBack = 0; if (s === 'title' || s === 'home') dayShown = new Date().toDateString(); syncHist(); render(); focusScreen(s); }
+  // 날이 바뀌면(켠 채 자정을 넘기거나, 다음 날 앱으로 돌아오면) 처음 화면과 큐브 화면의 말풍선·'오늘 N개'를 그날 것으로 다시 그린다.
+  // 전에는 큐브만 새 변장으로 바뀌고 말은 어제 큐브의 것이 남았다 (2027-01-02). 창·메뉴가 열려 있거나 긋는 중이면 닫힌 뒤에 한다
+  let dayShown = new Date().toDateString(), dayChk = 0;
+  function newDay(now) {
+    if (now - dayChk < 1) return; dayChk = now; const d = new Date().toDateString(); if (d === dayShown) return;
+    if ((state !== 'title' && state !== 'home') || chal || confirmDel || stroke || !$('modal').hidden || !$('panel').hidden) return;
+    const f = document.activeElement, had = f && f !== document.body && [$('top'), $('mid'), $('bottom'), labelEl].some(e => e.contains(f)); // 화면 읽기 도구나 자판으로 이 화면의 무엇을 짚고 있었나
+    dayShown = d; if (state === 'home') sayHome = homeSay(); render(); if (had) focusScreen(state); // 짚고 있던 사람만 초점을 돌려준다. 안 짚던 폰에서 옮기면 'PRESS START'에 테두리 상자가 생긴다
+  }
 
   // 전·후 점수는 같은 질문, 같은 양끝으로 묻는다 (그래야 "예상 → 실제" 비교가 성립한다)
   function chipsHTML(q, kind, sub) {
@@ -2369,9 +2587,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const cardKind = r => r && (scored(r) ? r.after > r.before : byTime(r) && r.el >= 3600) ? 'boss' : ''; // 센 놈: 실제가 더 무거웠던 판(기간·시간 기록은 한 시간 넘게 걸린 판)
   // 카드에 넣는 작은 큐브 그림 (지금 테마 색, 표정 포함)
   const PROP_FIT = { crown: 0.86, phones: 0.9, bar: 0.8, jelly: 0.8, popcorn: 0.86, meteor: 0.86, gift: 0.86 }; // 소품까지 그림 칸 안에 들어오게 큐브를 조금 작게
-  function cubeIcon(mood, px, prop, skin) {
+  function cubeIcon(mood, px, prop, skin, fk) {
     const cv = document.createElement('canvas'); cv.width = cv.height = px; const g = cv.getContext('2d');
-    const b = blockCells([px / 2, px / 2], px / 2.5 * (PROP_FIT[skin || prop] || 1), mood, prop, skin);
+    const b = blockCells([px / 2, px / 2], px / 2.5 * (PROP_FIT[skin || prop] || 1), mood, prop, skin, fk);
     const dy = Math.round((px - Math.min(...b.cells.map(q => q.y)) - Math.max(...b.cells.map(q => q.y + b.u))) / 2); // 왕관까지 넣어 위아래 가운데로
     const dx = XPROPS[prop] || SKINS[skin] && SKINS[skin].ex ? Math.round((px - Math.min(...b.cells.map(q => q.x)) - Math.max(...b.cells.map(q => q.x + b.u))) / 2) : 0; // 옆으로 나온 소품(역기·헤드폰)은 좌우도
     for (const q of b.cells) { g.fillStyle = q.color; g.fillRect(q.x + dx, q.y + dy, b.u, b.u); }
@@ -2385,7 +2603,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       return `<div class="tcard back ${cardKind(r)}"><div class="tno">${cardNo(i)}</div>${open ? sayHTML(tr(cardKind(r) ? 'cb_boss' : 'cb' + (i % 5 + 1))) + cubeIcon('ouch', 88) : `${cubeIcon('blink', 88)}<div class="ttxt">${tr('card_tomorrow')}</div>`}</div>`;
     }
     const head = recLine(r);
-    return `<div class="tcard ${cardKind(r)}"><div class="tno">${cardNo(i)}</div>${r.ny ? `<div class="tstamp">${esc(tr('ny_stamp', { y: r.ny }))}</div>` : ''}${cubeIcon(faceOf(r), 88, propOf(r), realOf(r))}<div class="tbig${byTime(r) ? ' tm' : ''}">${byTime(r) ? rowsOf(r).map(t => `<div>${esc(t)}</div>`).join('') : head.split(/(?<=[.。])(\s*)/).map((t, k) => k % 2 ? t + '<wbr>' : t ? `<span class="nb">${esc(t)}</span>` : '').join('')}</div>${cardKind(r) ? `<div class="tbos">${tr('r_boss')}</div>` : ''}<div class="ttxt">${esc(r.text)}</div><div class="tdate">${esc(fmtWhen(r.at))}</div></div>`;
+    return `<div class="tcard ${cardKind(r)}"><div class="tno">${cardNo(i)}</div>${r.ny ? `<div class="tstamp">${esc(tr('ny_stamp', { y: r.ny }))}</div>` : ''}${cubeIcon(faceOf(r), 88, propOf(r), realOf(r), fcOf(r))}<div class="tbig${byTime(r) ? ' tm' : ''}">${byTime(r) ? rowsOf(r).map(t => `<div>${esc(t)}</div>`).join('') : head.split(/(?<=[.。])(\s*)/).map((t, k) => k % 2 ? t + '<wbr>' : t ? `<span class="nb">${esc(t)}</span>` : '').join('')}</div>${cardKind(r) ? `<div class="tbos">${tr('r_boss')}</div>` : ''}<div class="ttxt">${esc(r.text)}</div><div class="tdate">${esc(fmtWhen(r.at))}</div></div>`;
   }
   function openCard(i, back) {
     const r = data.broken[i]; if (!r) return;
@@ -2398,7 +2616,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function openCards() {
     const n = data.broken.length;
     openModal(`<h2 id="mTitle" class="howh"><small>MY CARDS ${n}</small></h2>
-      <div class="tgrid">${data.broken.map((r, i) => `<button class="tmini ${cardKind(r)}${r.at > cardSeen && cardOpen(r) ? ' new' : ''}" data-act="card" data-i="${i}">${cubeIcon(faceOf(r), 40, propOf(r), realOf(r))}<small>${cardNo(i)}</small></button>`).reverse().join('')}</div>
+      <div class="tgrid">${data.broken.map((r, i) => `<button class="tmini ${cardKind(r)}${r.at > cardSeen && cardOpen(r) ? ' new' : ''}" data-act="card" data-i="${i}">${cubeIcon(faceOf(r), 40, propOf(r), realOf(r), fcOf(r))}<small>${cardNo(i)}</small></button>`).reverse().join('')}</div>
       <div class="row"><button class="primary" data-act="closeModal" data-autofocus>${tr('close')}</button></div>`);
   }
   // 격파 띠(2026-12-13~12-21)는 뺐다: 공유 그림은 확인증 하나( 12-21 "확인증으로 대체"). 띠의 무료 색 다섯은 확인증 틀 색으로 옮김. 그때 폰에 남은 bf-seal만 치운다
@@ -2466,7 +2684,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function certStamp(g, r, P, o) {
     const { SX, SY, SW } = o, z = o.z || 1, CW = 1080, CH = 1350;
     let seed = (Number(r.at) || 1) % 2147483647 || 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const sp = propOf(r), sk = realOf(r), bk = blockCells([SX + SW / 2 - 4, SY + SW / 2 + 4], XPROPS[sp] || sk && SKINS[sk].ex ? 56 * z : 66 * z, cardKind(r) ? 'scared' : sk && sk !== r.dg ? 'calm' : 'ouch', sp, sk), u = bk.u; // 오늘의 큐브였으면 도장 칸에 정체가 나온다
+    const sp = propOf(r), sk = realOf(r), bk = blockCells([SX + SW / 2 - 4, SY + SW / 2 + 4], XPROPS[sp] || sk && SKINS[sk].ex ? 56 * z : 66 * z, cardKind(r) ? 'scared' : sk && sk !== r.dg ? 'calm' : 'ouch', sp, sk, fcOf(r)), u = bk.u; // 오늘의 큐브였으면 도장 칸에 정체가 나온다
     const shell = sk && sk !== r.dg ? SKINS[r.dg] : null; // 겉(금고)만 부서지고 정체(택배 상자)는 온전하다: 금을 내지 않고, 튀는 파편은 겉의 색으로
     const mx = Math.min(...bk.cells.map(q => q.x)), Mx = Math.max(...bk.cells.map(q => q.x + u)), my = Math.min(...bk.cells.map(q => q.y)), My = Math.max(...bk.cells.map(q => q.y + u));
     const ccx = SX + SW / 2, ccy = SY + SW / 2 + 4, bx = Math.round(ccx - (mx + Mx) / 2), by = Math.round(ccy - (my + My) / 2), R = (Mx - mx) / 2;
@@ -2665,7 +2883,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   const FX_PLAIN = { dur: 1.7, boom: 0.02, init: (b, e) => ({ ...e, ps: e.cells.map((q, i) => { const dx = q.x + e.u / 2 - e.cx, dy = q.y + e.u / 2 - e.cy, l = Math.hypot(dx, dy) || 1, sp = e.u * (12 + 34 * fxN(i)); return { x: q.x, y: q.y, vx: dx / l * sp, vy: dy / l * sp - e.u * 8, g: e.u * 60, w: e.u, c: FX[fxKey].color ? FX[fxKey].color() : q.color, l: 0.9 + fxN(i + 5) * 0.7 }; }) }), draw: (g, s, t) => fxBits(g, s.ps, t), at: s => [s.cx, s.cy] };
   function filmPlan(i) {
     const r = data.broken[i], k = fxRoll(), F = FX[k].draw ? FX[k] : FX_PLAIN, P = certPal(), [PX, KR] = shotFonts(), a = shot.video ? 4 : 2.1;
-    const box = shot.video ? [360, 800, 104] : [360, 690, 138], cube = blockCells(box, box[2], 'smug', wearOf(r), r.dg && SKINS[r.dg] ? r.dg : '');
+    const box = shot.video ? [360, 800, 104] : [360, 690, 138], cube = blockCells(box, box[2], 'smug', wearOf(r), r.dg && SKINS[r.dg] ? r.dg : '', fcOf(r));
     return { r, F, P, PX, KR, a, b: a + F.dur, end: a + F.dur + 2.6, rows: rowsOf(r), box, st: F.init(crackUp({ ...cube, cells: cube.cells.map(q => ({ ...q })) }, shot.video ? 1 : 0), fxEnv(cube, 720, 1280)) };
   }
   function filmDraw(g, m, T) {
@@ -2676,7 +2894,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     g.fillStyle = 'rgba(0,0,0,' + (boomed ? 0.12 : shot.video ? 0.18 : 0.5) + ')'; g.fillRect(0, 0, 720, 1280);
     if (T < a) { // 허세
       const inn = Math.min(1, T / 0.3), bob = Math.round(Math.sin(T * 5) * 2) * 3, dy = -(1 - inn * inn) * 700 + bob, w = shot.video ? T / a : 0, sh = w > 0.6 || T > a - 0.35 ? (Math.floor(T * 30) % 2) * 6 - 3 : 0;
-      const cube = crackUp(blockCells([box[0] + sh, box[1] + dy], box[2], T > a - 0.35 ? 'scared' : w > 0.55 ? 'uneasy' : 'smug', wearOf(r), r.dg && SKINS[r.dg] ? r.dg : ''), w);
+      const cube = crackUp(blockCells([box[0] + sh, box[1] + dy], box[2], T > a - 0.35 ? 'scared' : w > 0.55 ? 'uneasy' : 'smug', wearOf(r), r.dg && SKINS[r.dg] ? r.dg : '', fcOf(r)), w);
       for (const q of cube.cells) { g.fillStyle = q.color; g.fillRect(q.x, q.y, cube.u, cube.u); }
       if (rows[0]) shotNum(g, rows[0], 360, y1, 84, KR, '#f2f2ff', P.fr, 640, true);
       const say = r.before ? tr('nb' + (r.before <= 2 ? 1 : r.before <= 5 ? 2 : r.before <= 8 ? 3 : 4), { b: r.before }) : tr('p1');
@@ -2689,7 +2907,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       if (T >= b) { // 뒤 숫자가 앞 숫자에서부터 움직여 멈추고, 그만큼 작아진(커진) 큐브가 변명한다
         const q = T - b; let t2 = rows[1] || ''; if (scored(r) && q < 0.7) { const v = Math.round(r.before + (r.after - r.before) * Math.min(1, q / 0.6)); t2 = t2.replace(/\d+/, v); }
         if (t2) shotNum(g, t2, 360, y1 + 150, 96, KR, P.hi, P.hi, 660, true);
-        if (q > 0.7 && !r.done) { const s = 34 + (r.after || 5) * 6, c = blockCells([140, 960], s, 'ouch', propOf(r), realOf(r)); for (const z of c.cells) { g.fillStyle = z.color; g.fillRect(z.x, z.y, c.u, c.u); } shotSay(g, tr(excKey(r), { b: r.before, a: r.after }), 140 + s * 1.3, 950, 330, 34, KR, P, 'right', [160, 690]); }
+        if (q > 0.7 && !r.done) { const s = 34 + (r.after || 5) * 6, c = blockCells([140, 960], s, 'ouch', propOf(r), realOf(r), fcOf(r)); for (const z of c.cells) { g.fillStyle = z.color; g.fillRect(z.x, z.y, c.u, c.u); } shotSay(g, tr(excKey(r), { b: r.before, a: r.after }), 140 + s * 1.3, 950, 330, 34, KR, P, 'right', [160, 690]); }
       }
     }
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 1150, 720, 130); g.textAlign = 'center'; g.font = `28px ${PX}`; g.fillStyle = P.hi; g.fillText('BREAKFREE', 360, 1200);
@@ -2849,7 +3067,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   // 첫 화면의 큐브 한마디. '기다렸다·밤새·어제보다'처럼 시간을 가리키는 말은 체험단 5명 중 3명이 찔려 해서 쓰지 않는다(2026-12-07). 자기 얘기만
   let sayWait = ['say_home1', 'say_home2', 'p9'][Math.random() * 3 | 0];
   // 오늘 이미 하나 부순 날에는 '오늘도 멀쩡해. 흠집 하나 없어.'를 쓰지 않는다(체험단 12-13: 방금 부순 사람에게 앞뒤가 안 맞는다는 말 5명). 새해 기간에는 '○○년산' 대사
-  const titleSay = () => disgSay(data.items[cur]) || (NY() ? tr('say_ny', { y: NY() }) : propSay(data.items[cur]) || tr(sayWait === 'say_home2' && todayCount() > 0 ? 'say_home1' : sayWait));
+  const titleSay = () => disgSay(data.items[cur]) || (tasteFace() ? tasteT().say : '') || (NY() ? tr('say_ny', { y: NY() }) : propSay(data.items[cur]) || tr(sayWait === 'say_home2' && todayCount() > 0 ? 'say_home1' : sayWait));
 
   function mineHTML() {
     const n = data.items.length, bt = bestRec(), last = [...data.broken].reverse().find(hasLine);
@@ -3050,7 +3268,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   }
   function excHTML(r) {
     const dg = disgLine(r), px = r.after ? 36 + r.after * 4 : 56;
-    return `<div class="exc"><span class="excc">${cubeIcon(realOf(r) && realOf(r) !== r.dg ? 'calm' : 'ouch', px, propOf(r), realOf(r))}</span><div class="say">${dg ? `<div class="dgl">${esc(dg)}</div>` : ''}${sayInner(tr(excKey(r), { b: r.before, a: r.after }))}</div></div>`;
+    return `<div class="exc"><span class="excc">${cubeIcon(realOf(r) && realOf(r) !== r.dg ? 'calm' : 'ouch', px, propOf(r), realOf(r), fcOf(r))}</span><div class="say">${dg ? `<div class="dgl">${esc(dg)}</div>` : ''}${sayInner(tr(excKey(r), { b: r.before, a: r.after }))}</div></div>`;
   }
   // 타이머 화면의 큐브가 가끔(세 판에 한 번) 비슷하게 찍었던 판들의 평균을 말한다
   function pastLine(it) {
@@ -3162,7 +3380,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
           ${(mine.match(/class="sub/g) || []).length >= 2 ? '' : `<div class="sub" data-act="start">${tr('tap_start')}</div>`}${playLineHTML()}`;
         break;
       case 'broken':
-        mid.innerHTML = `<div class="banner${fxRun && !fxRun.boomed ? ' wait' : ''}" id="clr">CLEAR!</div>`;
+        mid.innerHTML = `<div class="banner${fxRun && !fxRun.boomed ? ' wait' : ''}" id="clr">CLEAR!</div>${tasteLine ? `<div class="sub tasteln">${esc(tasteText(tasteLine))}</div>` : ''}`; // 맛보기 판이면 한 줄(모형은 '쾅' 뒤에 CLEAR!와 함께 뜬다)
         break;
       case 'input': {
         const first = !n && !data.broken.length;
@@ -3188,7 +3406,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         break;
       }
       case 'home':
-        top.innerHTML = stage + (sayHome && !confirmDel ? sayHTML(sayHome).replace('class="say"', 'class="say homesay"') : '');
+        top.innerHTML = stage + (sayHome && !confirmDel ? sayHTML(tasteFace() && !sayFixed ? tasteT().say : sayHome).replace('class="say"', 'class="say homesay"') : ''); // 얼굴 맛보기 판의 큐브는 제 얼굴 이야기를 한다(큐브를 바꾸면 그 큐브의 말로 돌아간다)
         bot.innerHTML = confirmDel
           ? `<div class="q">${tr('del_q')}</div>
              <div class="links"><button class="link" data-act="delYes" style="color:var(--fg)">${tr('del_yes')}</button><button class="link" data-act="delNo">${tr('cancel')}</button></div>`
@@ -3218,7 +3436,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         break;
       case 'timer':
         top.innerHTML = `<button class="clock${timerEnd > 0 && !timerDone ? '' : ' over'}" id="clock" data-act="timerPick" aria-describedby="clockHint">${clockTxt()}</button><div class="sub clockhint" id="clockHint"${timerEnd > 0 && !timerDone && !timerChanged() ? '' : ' hidden'}>${esc(tr('timer_hint'))}</div>
-          <div class="sub dohint" id="doHint">${tr(timerEnd <= 0 ? 'no_timer' : timerDone ? 'timer_end' : 'put_phone')}</div>${sayHTML(timerDone && timerEnd > 0 ? tr('say_over', { n: timerMin }) : pastLine(it) || tr(phrase, { b: it && it.before }))}`;
+          <div class="sub dohint" id="doHint">${tr(timerEnd <= 0 ? 'no_timer' : timerDone ? 'timer_end' : 'put_phone')}</div>${sayHTML(timerDone && timerEnd > 0 ? tr('say_over', { n: timerMin }) : (pastSay = !!pastLine(it)) ? pastLine(it) : tr(phrase, { b: it && it.before }))}`;
         // 밀기 칸을 없앰 (2026-12-07 첫 손맛): 버튼 한 번이면 장전, 큐브를 바로 크게 그어도 그 자리에서 부서진다
         // 단추 둘(2026-12-29): 손만 댔는지 다 끝냈는지를 눌러 결과 줄이 갈린다
         bot.innerHTML = `${H >= 720 ? `<div class="sub either">${tr('either')}</div>` : ''}${twoHTML('armBtn')}
@@ -3313,6 +3531,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function rateLink() { const a = $('rateLink'), u = storeUrl(); a.hidden = !u; if (u) a.href = u; const g = $('playLink'), on = playAsk(); g.hidden = !on; if (on) g.href = playGetUrl('menu'); }
   let reviewAsked = true; try { reviewAsked = !!localStorage.getItem('bf-review'); } catch (e) {}
   let roundHeavy = false; // 이번 판에 무거운 말·막는 말 안내가 떴는지
+  TASTE_UP = true; // 맛보기 한 판이 읽는 값들이 여기까지 다 준비됐다
   function maybeReview(wait) {
     const heavy = roundHeavy, r = lastResult; roundHeavy = false;
     const rv = window.BFReview && typeof window.BFReview.request === 'function' ? window.BFReview : null;
@@ -3583,6 +3802,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (NY()) rec.ny = NY(); // 새해 기간에 부순 기록: 카드에 '○○년산' 도장
     const dg = disgOf(it); if (dg) rec.dg = dg; // 오늘의 큐브: 어떤 놈인 척했는지. 정체는 볼 때 정한다(realOf)
     if (wearOf(it)) rec.pr = wearOf(it); // 그 판의 큐브가 걸친 소품: 카드 앞면 큐브에 그대로
+    if (faceOn() && faceNow() !== faceBase()) rec.fc = faceNow(); // 그 판의 큐브 얼굴(고른 얼굴이 기본과 다를 때만 적는다): 카드·확인증·공유 영상에 그대로
+    if (tasteFace()) tasteMark('face'); // 얼굴 맛보기 판이었다: 평생 한 번으로 적고, 부순 직후 화면에 한 줄. 이 판의 얼굴은 바로 윗줄에서 기록에 남았다
     data.broken.push(rec); data.items.splice(cur, 1); cur = 0;
     data.run = askAfter(rec) ? { phase: 'after', recId: rec.id } : null; persist();
     if (!data.run) mixEnd(); // 점수를 묻지 않는 판은 여기서 끝난 것으로 본다(결과 화면 전에 앱을 닫아도 다음에 색이 바뀌게)
@@ -3702,7 +3923,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
         const it = data.items[cur], n = it.before = b.dataset.n ? +b.dataset.n : null; delete it.pd; delete it.when; delete it.whenAt; delete it.whenNudged;
         // 찍은 점수를 듣고 큐브가 우쭐댄다. 바로 앞 판과 같은 점수면 같은 말이 되풀이되지 않게 다른 말로
         { const last = data.broken[data.broken.length - 1]; phrase = n && !(last && last.before === n) ? 'nb' + (n <= 2 ? 1 : n <= 5 ? 2 : n <= 8 ? 3 : 4) : pickPhrase(); }
-        startTimer(); t0 = Date.now(); elS = null; dtK = '';
+        if (!(reweigh && stepBack())) { startTimer(); t0 = Date.now(); } // 뒤로가기로 돌아와 무게만 다시 찍은 판은 시계를 새로 돌리지 않는다
+        elS = null; dtK = '';
         setRun(runOf('timer', it));
         go('timer'); break;
       }
@@ -3782,7 +4004,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       case 'closeModal': closeModal(); break;
       case 'nxTip': { const x = b.closest('.nx'); if (x) { nxKeep = x.innerHTML; x.style.minHeight = x.offsetHeight + 'px'; x.innerHTML = `<div class="nxtip" role="button" tabindex="0" data-act="nxBack"><span role="status">${esc(b.dataset.tip)}</span></div>`; } } break;
       case 'nxBack': { const x = b.closest('.nx'); if (x && nxKeep) x.innerHTML = nxKeep; } break; // 결과 화면 NEXT 칸: 누르면 무엇인지 한 줄로 알려 준다(체험단 12-07: 뜻을 모르겠다 4명)
-      case 'sup': supWhy = b.closest('#shotRow') ? 'shot' : b.classList.contains('certc') ? 'frame' : ''; supCol = supWhy === 'frame' ? b.dataset.k : ''; supBack = $('certPv') && b.closest('#modal') ? [certI, certFrom, certTxt] : null; $('panel').hidden = true; supMsg = holdMsg(); if (supHold) supSync(); supAsked = false; openSup(true, b.closest('#shotRow')); supProduct(); break;
+      case 'facePick': pickFace(b.dataset.k); break;
+      case 'sup': supWhy = b.closest('#shotRow') ? 'shot' : b.classList.contains('certc') ? 'frame' : b.classList.contains('facec') ? 'face' : ''; supCol = supWhy === 'frame' ? b.dataset.k : ''; supFace = supWhy === 'face' ? b.dataset.k : ''; supFaceAt = demoI; supBack = $('certPv') && b.closest('#modal') ? [certI, certFrom, certTxt] : null; $('panel').hidden = true; supMsg = holdMsg(); if (supHold) supSync(); supAsked = false; openSup(true, b.closest('#shotRow')); supProduct(); break;
       case 'supShot': if (demoOwn() && data.broken.length) openCert(...(supBack || [data.broken.length - 1, ''])); else supShotPlay(); break; // 산 사람은 '사진·영상 넣기'가 진짜 확인증을 연다(전에는 견본만 다시 돌았다)
       case 'supBuy': supDo('buy'); break;
       case 'supSmash': supSmash(); break;
@@ -3863,13 +4086,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   function trigger(a, b) {
     const s = cubeSize() * scaleCur, c = cube.center, u = cube.u;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-    cut = { a, b, d, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], len };
+    const L = burstOf(), kv = bk(L, 0.55, 1.2), kl = bk(L, 0.75, 1.3), glow = burstOn() && !chal; // 시간만큼 크게 터짐: 꺼져 있으면 L = 1, 배수는 모두 1
+    cut = { a, b, d, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], len, L, glow };
     if (!chal && (!clip || !clip.on)) clipStart(); // '버튼으로 부수기'처럼 첫 타격 없이 바로 깨질 때
-    fxCur = fxRoll();
+    tasteFxRound = !tasteFace() && tasteCan('fx'); fxCur = tasteFxRound ? TASTE_FX : fxRoll(); // 모형 맛보기 판이면 서포터 모형 하나로(평생 한 번). 얼굴 맛보기 판에는 겹치지 않는다
     frozen = cube;
     go('frozen');
     const k = s / 100;
-    const split = Math.max(0, Math.min(1, (S.shards - 20) / 140)); // 설정 '파편 수': 칸이 4조각으로 더 쪼개질 확률
+    const split0 = Math.max(0, Math.min(1, (S.shards - 20) / 140)), split = L < 1 ? split0 * L : split0 + (1 - split0) * (L - 1) * 0.7; // 설정 '파편 수': 칸이 4조각으로 더 쪼개질 확률. 해 본 만큼 더 잘게
     shards = [];
     const NEON4 = [TH.v['--cyan'], TH.v['--mag'], TH.v['--yel'], TH.v['--grn']];
     // 깨지는 모양: 0 갈라지기(처음부터) 1 터지기 2 무너지기 3 솟구치기 4 소용돌이 5 엇갈리기 6 안으로 터지기 7 네온 8 대폭발. 별자리를 하나 완성할 때마다 하나씩 열린다 (2026-11-30 아이디어·승인)
@@ -3904,12 +4128,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
           const dx = cx - c[0], dy = cy - c[1], dl = Math.hypot(dx, dy) || 1, sp = rand(320, 900) * k * (mode === 8 ? 1.7 : 1);
           vx = dx / dl * sp; vy = dy / dl * sp - rand(80, 260) * k;
         }
-        shards.push({ x: cx, y: cy, w, vx, vy,
-          color: mode === 7 ? NEON4[Math.random() * 4 | 0] : FX[fxCur].color ? FX[fxCur].color() : cell.color, life: rand(1.1, 1.9) * (FX[fxCur].life || 1) });
+        if (L > 1) { // 절반을 넘긴 만큼 가운데에서 사방으로도 튄다(안으로 터지기는 안쪽으로 더). 화면 가득 퍼진다
+          const dx = cx - c[0], dy = cy - c[1], dl = Math.hypot(dx, dy) || 1, sp = rand(200, 620) * k * (L - 1) * (mode === 6 ? -1 : 1);
+          vx += dx / dl * sp; vy += dy / dl * sp - rand(0, 160) * k * (L - 1);
+        }
+        shards.push({ x: cx, y: cy, w, vx: vx * kv, vy: vy * kv,
+          color: mode === 7 ? NEON4[Math.random() * 4 | 0] : FX[fxCur].color ? FX[fxCur].color() : glow && cell.ck ? TH.v['--yel'] : cell.color, life: rand(1.1, 1.9) * (FX[fxCur].life || 1) * kl });
       }
     }
-    ensureAudio(); sndImpact();
-    vibrate([18, Math.max(10, S.hitstop - 18), 70, 40, 35]);
+    ensureAudio(); sndK = bk(L, 0.5, 1.1); sndImpact(); sndK = 1;
+    const hs = Math.round(S.hitstop * stopK());
+    vibrate(L < 0.5 ? [12, Math.max(10, hs - 12), 35] : L < 1.5 ? [18, Math.max(10, hs - 18), 70, 40, 35] : [18, Math.max(10, hs - 18), 110, 40, 60, 40, 45]);
   }
 
   function release(now) {
@@ -3917,35 +4146,49 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     const F = !chal && !RM.matches && FX[fxCur].draw ? FX[fxCur] : null;
     fxRun = F ? { f: F, t0: now, boomed: false, st: F.init(frozen, fxEnv(frozen, W, H)) } : null;
     if (F) { shards = []; F.snd(); }
+    if (F && tasteFxRound && fxCur === TASTE_FX) tasteMark('fx'); tasteFxRound = false; // 모형 맛보기가 실제로 나온 판에만 적는다(움직임 줄이기로 평소 파편이 나왔으면 다음 빈 판으로 미룬다)
     if (chal) go('reveal'); else { commitBreak(); go('broken'); } // 도전장의 큐브는 내 기록이 아니다
     if (!F) boom(now);
     // 깨진 뒤 0.5초쯤 지나 녹화를 잠깐 멈춰 두고, 해 본 뒤 점수를 고르면 끝 장면(결과 두 줄)을 붙인 뒤 끝낸다. 묻지 않는 판이면 멈추지 않고 바로 붙인다
     { const c = clip; if (c && c.on && !chal) setTimeout(() => { if (!c.on) return; try { if (pendingRec && askAfter(pendingRec) && c.rec.pause && c.rec.state === 'recording') { c.rec.pause(); c.wait = true; } else if (c.head) clipTail(c); else c.rec.stop(); } catch (e) {} }, (brokenFor() + 0.5) * 1000); }
   }
-  const brokenFor = () => fxRun ? fxRun.f.dur : 1; // CLEAR! 화면에 머무는 초
+  const brokenFor = () => (fxRun ? fxRun.f.dur : 1) + (tasteLine ? TASTE_HOLD : 0); // CLEAR! 화면에 머무는 초. 맛보기 한 줄이 있으면 읽을 틈을 더 둔다
   // 깨지는 순간: 흔들림·섬광·소리·불꽃·고리. 모형이 있으면 그 모형의 '쾅' 자리와 때에
   function boom(now, at) {
-    const F = fxRun && fxRun.f;
-    if (!F || !F.soft) { shakeT = now; flashT = now; }
-    if (F && F.hit) F.hit(); else sndShatter(cut ? cut.mode : 0);
+    const F = fxRun && fxRun.f, L = cut && cut.L !== undefined ? cut.L : 1; // L: 해 본 시간만큼의 세기(꺼져 있으면 1)
+    if (!F || !F.soft) { shakeT = now; flashT = now; shakeK = bk(L, 0.4, 1.7); flashK = bk(L, 0.45, 1.5); }
+    if (F && F.hit) F.hit(); else { sndK = bk(L, 0.5, 1.1); sndShatter(cut ? cut.mode : 0); sndK = 1; if (L > 1) sndBig(L - 1); }
     { const el = $('clr'); if (el) el.classList.remove('wait'); }
-    const s = cubeSize() * scaleCur, k = s / 100, n = [-cut.d[1], cut.d[0]];
+    if (F && tasteLine) srSay(tasteText(tasteLine)); // 맛보기 한 줄: 화면에 뜨는 때에 맞춰 읽어 준다
+    const s = cubeSize() * scaleCur, k = s / 100, n = [-cut.d[1], cut.d[0]], kn = bk(L, 0.4, 1.9), ks = bk(L, 0.6, 1.3), kr = bk(L, 0.6, 1.25);
+    // 절반을 넘긴 판: 큐브 둘레에서 작은 펑이 뒤따라 터진다(다 채우면 넷). 움직임 줄이기에서는 없다. 서포터 모형은 '쾅'이 장면 끝 가까이에 있어, 다음 화면으로 넘어가기 전에 끝나도록 촘촘히 터진다
+    { const o = at || cut.mid; if (!RM.matches && L > 1) { if (L >= 1.25) blasts.push({ x: o[0], y: o[1], t: now, s: s * (0.5 + (L - 1)) });
+      for (let i = 0, nP = Math.round((L - 1) * 4); i < nP; i++) pops.push({ t: now + (at ? 0.1 + i * 0.08 : 0.16 + i * 0.13), x: o[0] + rand(-1.5, 1.5) * s, y: o[1] + rand(-1.4, 1) * s, s, i, soft: !!(F && F.soft) }); } }
     if (at) {
-      for (let i = 0; i < 26; i++) { const ang = rand(0, 6.283), sp = rand(250, 900) * k; sparks.push({ x: at[0], y: at[1], vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rand(0.25, 0.5), max: 0.5, c: i % 4 }); }
-      rings.push({ x: at[0], y: at[1], t: now, r: s * 2.6 }); return;
+      for (let i = 0, nSp = Math.round(26 * kn); i < nSp; i++) { const ang = rand(0, 6.283), sp = rand(250, 900) * k * ks; sparks.push({ x: at[0], y: at[1], vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rand(0.25, 0.5), max: 0.5, c: i % 4 }); }
+      rings.push({ x: at[0], y: at[1], t: now, r: s * 2.6 * kr }); if (L >= 2) rings.push({ x: at[0], y: at[1], t: now + 0.12, r: s * 4.2 }); return;
     }
-    for (let i = 0, nSp = FX[fxCur].sparks || 26; i < nSp; i++) {
-      const t = Math.random(), sg = Math.random() < 0.5 ? 1 : -1, sp = rand(250, 900) * k;
+    for (let i = 0, nSp = Math.round((FX[fxCur].sparks || 26) * kn); i < nSp; i++) {
+      const t = Math.random(), sg = Math.random() < 0.5 ? 1 : -1, sp = rand(250, 900) * k * ks;
       const ang = Math.atan2(n[1] * sg, n[0] * sg) + rand(-0.9, 0.9);
       sparks.push({ x: cut.a[0] + (cut.b[0] - cut.a[0]) * t, y: cut.a[1] + (cut.b[1] - cut.a[1]) * t,
         vx: Math.cos(ang) * sp + cut.d[0] * rand(-100, 300) * k, vy: Math.sin(ang) * sp, life: rand(0.25, 0.5), max: 0.5, c: i % 4 });
     }
-    rings.push({ x: cut.mid[0], y: cut.mid[1], t: now, r: s * 3.2 });
+    rings.push({ x: cut.mid[0], y: cut.mid[1], t: now, r: s * 3.2 * kr });
     if (NY() && !RM.matches) for (let j = 0; j < 4; j++) setTimeout(() => {
       const fx = rand(W * 0.18, W * 0.82), fy = rand(H * 0.12, H * 0.42), c = Math.random() * 4 | 0;
       for (let i = 0; i < 30; i++) { const ang = i / 30 * 6.283 + rand(-0.08, 0.08), sp = rand(380, 760) * k; sparks.push({ x: fx, y: fy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rand(0.55, 0.95), max: 0.95, c: i % 5 ? c : (c + 1) % 4 }); }
     }, 180 + j * 330);
-    if (cut.big) rings.push({ x: cut.mid[0], y: cut.mid[1], t: now + 0.12, r: s * 5 });
+    if (cut.big || L >= 2) rings.push({ x: cut.mid[0], y: cut.mid[1], t: now + 0.12, r: s * 5 }); // 대폭발 모양이거나 시간을 다 채웠으면 고리가 한 겹 더
+    if (cut.big && L >= 2) rings.push({ x: cut.mid[0], y: cut.mid[1], t: now + 0.24, r: s * 6.5 });
+  }
+  // 뒤따라 터지는 작은 펑 하나: 네모 폭발, 둥글게 퍼지는 불꽃, 짧은 흔들림과 소리
+  function popAt(q, now) {
+    const k = q.s / 100;
+    for (let i = 0; i < 10; i++) { const ang = i / 10 * 6.283 + rand(-0.1, 0.1), sp = rand(220, 520) * k; sparks.push({ x: q.x, y: q.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rand(0.28, 0.42), max: 0.42, c: (i + q.i) % 4 }); }
+    blasts.push({ x: q.x, y: q.y, t: now, s: q.s * 0.9 });
+    if (!q.soft) { shakeT = now; shakeK = 0.55; }
+    sndPop(q.i);
   }
 
   // ---------- 캔버스 입력 ----------
@@ -4024,7 +4267,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     bgmLevel(state);
     const now = nowS(), dt = Math.min(0.033, now - lastNow); lastNow = now;
     if (state !== 'frozen') gameT += dt;
-    if (state === 'frozen' && now - stateT >= S.hitstop / 1000) release(now);
+    newDay(now);
+    if (state === 'frozen' && now - stateT >= S.hitstop * stopK() / 1000) release(now);
+    if (pops.length) { if (RM.matches || state === 'home' || state === 'input' || state === 'title' || state === 'timer') pops = []; else while (pops.length && now >= pops[0].t) popAt(pops.shift(), now); }
     if (state === 'broken' && now - stateT >= brokenFor()) { if (pendingRec && !askAfter(pendingRec)) finishAfter(null); else go('after'); } // 하기 전 점수를 건너뛴 판은 묻지 않고 바로 결과로
 
     syncWake();
@@ -4038,7 +4283,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
           fitLabel(); srSay(tr('timer_end')); sndDing(); vibrate(40);
         }
         const tw = $('two'); if (tw && tw.classList.contains('soft') && !soft()) tw.classList.remove('soft');
-        if (!timerDone && timerEnd > 0 && halfT !== t0 && warm() >= 0.5) { halfT = t0; if ($('say') && now - stateT > 3) { $('say').innerHTML = sayInner(tr('p8')); fitLabel(); } } // 반을 넘기면 금이 눈에 띈다: "금 간 데 없지? …그냥 확인한 거야."
+        if (!timerDone && timerEnd > 0 && halfT !== t0 && warm() >= 0.5) { halfT = t0; if ($('say') && now - stateT > 3) { pastSay = false; $('say').innerHTML = sayInner(tr('p8')); fitLabel(); } } // 반을 넘기면 금이 눈에 띈다: "금 간 데 없지? …그냥 확인한 거야."
         const txt = clockTxt();
         if (el.textContent !== txt) el.textContent = txt;
       }
@@ -4056,7 +4301,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     if (showCube && state !== 'frozen') {
       // 얼굴: 상태마다 표정. 4초쯤마다 한 번 깜빡인다
       const mood = state === 'armed' ? (dmg && dmg.n ? 'ouch' : 'scared') : state === 'timer' ? (timerDone ? 'scared' : 'uneasy') : (!RM.matches && !crisisOpen && gameT % 4.2 < 0.14 ? 'blink' : 'smug');
-      cube = blockCells(c, s0 * scaleCur * sp, mood, chal ? '' : wearOf(data.items[cur]), disgOf(data.items[cur]));
+      // 새 얼굴의 움직임 둘(움직임 줄이기와 무거운 말 창에서는 없음. 선글라스를 썼으면 눈이 안 보이니 굴리지 않는다)
+      const fkN = faceNow(), look = RM.matches || crisisOpen || fkN === 'dot' ? '' : mood === 'smug' && gameT % 8.4 > 2.4 && gameT % 8.4 < 3 && (chal || wearOf(data.items[cur]) !== 'shades') ? 'roll' : mood === 'uneasy' && gameT % glanceGap() > glanceGap() - 0.8 ? 'glance' : '';
+      drip = RM.matches || crisisOpen || fkN === 'dot' || mood !== 'uneasy' ? 0 : gameT % 3.2 < 2 ? 0 : gameT % 3.2 < 2.25 ? 1 : gameT % 3.2 < 2.5 ? 2 : 3;
+      cube = blockCells(c, s0 * scaleCur * sp, look || mood, chal ? '' : wearOf(data.items[cur]), disgOf(data.items[cur]), fkN); drip = 0;
       if (state === 'timer' || state === 'armed') crackUp(cube, warm());
       if (dmg) { cube.cells.forEach((q, i) => { q.i = i; }); cube.cells = cube.cells.filter(q => !dmg.holes.has(q.i)); }
     }
@@ -4067,7 +4315,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = TH.v['--bg']; ctx.fillRect(0, 0, W, H);
     const st = now - shakeT;
-    if (st < 0.45 && S.shake > 0 && !RM.matches) { const amp = S.shake * Math.exp(-st * 9); ctx.translate(R(rand(-amp, amp) / 2) * 2, R(rand(-amp, amp) / 2) * 2); }
+    if (st < 0.45 && S.shake > 0 && !RM.matches) { const amp = S.shake * shakeK * Math.exp(-st * 9); ctx.translate(R(rand(-amp, amp) / 2) * 2, R(rand(-amp, amp) / 2) * 2); }
 
     // 배경 별밭: 세 겹이 천천히 아래로 흐른다
     for (const f of FIELD) {
@@ -4125,7 +4373,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
 
     // 블록
     if (showCube) {
-      if (state === 'frozen') drawBlock(frozen, now - stateT < 0.06 && !RM.matches, '#ffffff', -2);
+      if (state === 'frozen') { drawBlock(frozen, now - stateT < 0.06 && !RM.matches, '#ffffff', -2);
+        if (cut && cut.glow) { ctx.fillStyle = RM.matches || Math.floor(now * 30) % 2 ? TH.v['--yel'] : '#ffffff'; for (const q of frozen.cells) if (q.ck) ctx.fillRect(q.x, q.y, frozen.u, frozen.u); } } // 해 본 시간이 남긴 금이 터지기 직전에 빛난다
       else if (cube) {
         const edge = state === 'armed' ? (RM.matches || Math.floor(now * 6) % 2 ? TH.v['--yel'] : '#ffffff') : TH.v['--cyan']; // 장전됨: 테두리가 깜빡
         const shine = RM.matches ? -2 : Math.floor(gameT * 14) % 44; // 가끔 대각선 반짝임이 지나감
@@ -4190,6 +4439,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
       }
     }
     rings = rings.filter(r => now - r.t < 0.42);
+    // 네모 폭발(시간만큼 크게 터짐): 오락실 폭발처럼 흰 십자 → 노란 별 → 노랑·분홍 여덟 갈래 → 여덟 점으로 퍼진다. 움직임 줄이기에서는 만들지 않는다
+    for (const q of blasts) {
+      const p = (now - q.t) / 0.26; if (p < 0 || p > 1) continue;
+      const sq = (x, y, h, col) => { const w = Math.max(4, R(h / 2) * 4); ctx.fillStyle = col; ctx.fillRect(R(x - w / 2), R(y - w / 2), w, w); };
+      const arms = (d, h, col, diag) => { for (let i = 0; i < 4; i++) { const an = i * Math.PI / 2 + (diag ? Math.PI / 4 : 0); sq(q.x + Math.cos(an) * d, q.y + Math.sin(an) * d, h, col); } };
+      if (p < 0.25) { arms(q.s * 0.16, q.s * 0.08, '#ffffff'); sq(q.x, q.y, q.s * 0.12, '#ffffff'); }
+      else if (p < 0.5) { arms(q.s * 0.3, q.s * 0.1, TH.v['--yel']); arms(q.s * 0.16, q.s * 0.08, TH.v['--yel'], true); sq(q.x, q.y, q.s * 0.16, TH.v['--yel']); sq(q.x, q.y, q.s * 0.08, '#ffffff'); }
+      else if (p < 0.75) { arms(q.s * 0.44, q.s * 0.08, TH.v['--yel']); arms(q.s * 0.28, q.s * 0.08, TH.v['--mag'], true); sq(q.x, q.y, q.s * 0.08, TH.v['--mag']); }
+      else { arms(q.s * 0.56, q.s * 0.05, TH.v['--yel']); arms(q.s * 0.4, q.s * 0.05, TH.v['--mag'], true); }
+    }
+    blasts = blasts.filter(q => now - q.t < 0.26);
     // 벤 자국: 도트로 이은 선
     if (cut && (state === 'frozen' || ((state === 'broken' || state === 'reveal') && now - stateT < 0.28 && (RM.matches || Math.floor((now - stateT) * 30) % 2 === 0)))) {
       const ext = cut.len * 0.8, total = cut.len + ext * 2, n = total / 6 | 0;
@@ -4209,7 +4469,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
 
     // 맞는 순간 화면 전체가 잠깐 하얗게
     const fl = now - flashT;
-    if (fl < 0.1 && !RM.matches) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(0, 0, W, H); }
+    if (fl < 0.1 && !RM.matches) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(255,255,255,${0.22 * flashK})`; ctx.fillRect(0, 0, W, H); }
 
     clipFrame();
     // 글자 띠 가림막 (2026-12-26 점검): 부순 뒤 실제 점수 질문·결과 글자 뒤로 밝은 파편이 지나가 글자가 묻혔다. 파편이 남아 있는 동안만 글자가 있는 띠(#mid, #bottom)를
